@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Primary SEO Meta Tags -->
+  <title>ParikshaKit — Exam Photo, Signature, DOP, A4 Sheet &amp; Age Calculator</title>
+  <meta name="title" content="ParikshaKit — Exam Photo, Signature, DOP, A4 Sheet & Age Calculator" />
+  <meta name="description" content="ParikshaKit is a free browser-based tool for Indian government exam aspirants: photo resizer, signature paper whitener, DOP & name stamper, A4 print sheet maker, photo-signature merger, and exact age calculator." />
+  <meta name="keywords" content="ParikshaKit, exam photo resizer, SSC photo size, signature whitener, DOP stamp on photo, A4 passport photo sheet, photo signature merge, exam age calculator" />
+  <meta name="author" content="Arvind Kumar" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#10b981" />
+
+  <!-- Canonical URL -->
+  <link rel="canonical" href="https://anmolmandal294-eng.github.io/ParikshaKit/" />
+
+  <!-- Official Icons for Browser Tabs & Google Search Results -->
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="icons/icon-48.png" />
+  <link rel="icon" type="image/png" sizes="96x96" href="icons/icon-96.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Open Graph / WhatsApp / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ParikshaKit" />
+  <meta property="og:url" content="https://anmolmandal294-eng.github.io/ParikshaKit/" />
+  <meta property="og:title" content="ParikshaKit — Exam Photo, Signature & A4 Sheet Tool" />
+  <meta property="og:description" content="Resize exam photos, whiten signatures, add DOP/name stamps, make A4 sheets, merge photo+sign, and calculate age directly in your browser." />
+  <meta property="og:image" content="https://anmolmandal294-eng.github.io/ParikshaKit/icons/og-image.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ParikshaKit — Exam Photo, Signature & A4 Sheet Tool" />
+  <meta name="twitter:description" content="Free client-side utility for SSC, Railway, UPSC, Police & Indian government exam forms." />
+  <meta name="twitter:image" content="https://anmolmandal294-eng.github.io/ParikshaKit/icons/og-image.png" />
+
+  <!-- Google Search Site Name & Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "ParikshaKit",
+        "alternateName": ["Pariksha Kit", "ParikshaKit Studio"],
+        "url": "https://anmolmandal294-eng.github.io/ParikshaKit/"
+      },
+      {
+        "@type": "WebApplication",
+        "name": "ParikshaKit",
+        "url": "https://anmolmandal294-eng.github.io/ParikshaKit/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "All",
+        "description": "Free browser-based Indian government exam photo resizer, signature whitener, DOP stamper, A4 sheet maker, photo-signature merger, and age calculator.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "INR"
+        }
+      }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <header class="glass topbar">
+    <div class="brand">
+      <img src="icons/icon-96.png" alt="ParikshaKit official icon" class="logo-img" width="44" height="44" />
+      <div>
+        <h1>ParikshaKit</h1>
+        <p class="subtitle">Exam Photo, Signature &amp; Form Media Suite</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Tool tabs">
+      <button class="tab active" data-tab="studio" role="tab" aria-selected="true">Studio</button>
+      <button class="tab" data-tab="a4" role="tab" aria-selected="false">A4 Sheet</button>
+      <button class="tab" data-tab="merge" role="tab" aria-selected="false">Merge</button>
+      <button class="tab" data-tab="age" role="tab" aria-selected="false">Age Calc</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- AD SLOT TOP (Adsterra ready) -->
+    <section class="glass ad-slot" aria-label="Advertisement slot top">
+      <span class="ad-badge">SPONSORED</span>
+      <div id="adsterra-top">Adsterra Header Banner (320x50 / 728x90) ready slot</div>
+    </section>
+
+    <!-- TAB 1: STUDIO -->
+    <section id="panel-studio" class="panel active glass" role="tabpanel">
+      <div class="panel-head">
+        <h2>Photo &amp; Signature Studio</h2>
+        <p>Resize, brighten signature background, add DOP/Name stamp, and export exact KB/PX files locally — zero server uploads.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="controls">
+          <div class="field">
+            <label for="studioFile">Upload Photo or Signature</label>
+            <input type="file" id="studioFile" accept="image/*" />
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="presetSelect">Exam Preset</label>
+              <select id="presetSelect">
+                <option value="custom">Custom Dimensions</option>
+                <option value="ssc_photo">SSC / Railway Photo (200x230)</option>
+                <option value="ssc_sign">SSC / Railway Sign (140x60)</option>
+                <option value="upsc_photo">UPSC Photo (350x350)</option>
+                <option value="passport">Passport / ID (413x531)</option>
+                <option value="police_photo">Police / State Exam (300x360)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="formatSelect">Output Format</label>
+              <select id="formatSelect">
+                <option value="image/jpeg">JPEG (.jpg)</option>
+                <option value="image/png">PNG (.png)</option>
+                <option value="image/webp">WEBP (.webp)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="outWidth">Width (px)</label>
+              <input type="number" id="outWidth" value="350" min="32" max="4000" />
+            </div>
+            <div class="field">
+              <label for="outHeight">Height (px)</label>
+              <input type="number" id="outHeight" value="450" min="32" max="4000" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="qualityRange">Quality: <span id="qualityVal">85</span>%</label>
+              <input type="range" id="qualityRange" min="15" max="100" value="85" />
+            </div>
+            <div class="field">
+              <label for="brightRange">Brightness / Whiten: <span id="brightVal">105</span>%</label>
+              <input type="range" id="brightRange" min="60" max="165" value="105" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="stampName">Name Stamp (Optional)</label>
+              <input type="text" id="stampName" placeholder="e.g. ARVIND KUMAR" />
+            </div>
+            <div class="field">
+              <label for="stampDop">DOP / Date Stamp (Optional)</label>
+              <input type="text" id="stampDop" placeholder="e.g. DOP: 19/12/2026" />
+            </div>
+          </div>
+
+          <div class="checks">
+            <label><input type="checkbox" id="signWhitener" /> Signature Paper Whitener</label>
+            <label><input type="checkbox" id="addBorder" /> Thin Border Frame</label>
+          </div>
+
+          <div class="actions">
+            <button id="renderStudioBtn" class="btn primary" type="button">Apply &amp; Preview</button>
+            <button id="downloadStudioBtn" class="btn success" type="button" disabled>Download File</button>
+            <button id="resetStudioBtn" class="btn ghost" type="button">Reset</button>
+          </div>
+          <p class="meta" id="studioMeta">No image loaded yet.</p>
+        </div>
+
+        <div class="preview-box">
+          <canvas id="studioCanvas" width="350" height="450"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: A4 SHEET -->
+    <section id="panel-a4" class="panel glass" role="tabpanel">
+      <div class="panel-head">
+        <h2>A4 Photo Sheet Maker</h2>
+        <p>Arrange multiple exam photos on a print-ready A4 sheet with clean cutting borders.</p>
+      </div>
+      <div class="controls">
+        <div class="field-row">
+          <div class="field">
+            <label for="a4File">Select Photo</label>
+            <input type="file" id="a4File" accept="image/*" />
+          </div>
+          <div class="field">
+            <label for="a4Copies">Number of Copies</label>
+            <select id="a4Copies">
+              <option value="6">6 Copies (2x3)</option>
+              <option value="8">8 Copies (2x4)</option>
+              <option value="12" selected>12 Copies (3x4)</option>
+              <option value="16">16 Copies (4x4)</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="generateA4Btn" class="btn primary" type="button">Generate A4 Sheet</button>
+          <button id="downloadA4Btn" class="btn success" type="button" disabled>Download A4 JPG</button>
+        </div>
+        <p class="meta" id="a4Meta">Upload a photo to create a print-ready A4 sheet.</p>
+      </div>
+      <div class="preview-box wide">
+        <canvas id="a4Canvas" width="800" height="1131"></canvas>
+      </div>
+    </section>
+
+    <!-- TAB 3: MERGE -->
+    <section id="panel-merge" class="panel glass" role="tabpanel">
+      <div class="panel-head">
+        <h2>Photo + Signature Merger</h2>
+        <p>Combine candidate photo and signature into a single stacked or side-by-side form image.</p>
+      </div>
+      <div class="controls">
+        <div class="field-row">
+          <div class="field">
+            <label for="mergePhoto">Photo</label>
+            <input type="file" id="mergePhoto" accept="image/*" />
+          </div>
+          <div class="field">
+            <label for="mergeSign">Signature</label>
+            <input type="file" id="mergeSign" accept="image/*" />
+          </div>
+          <div class="field">
+            <label for="mergeLayout">Layout</label>
+            <select id="mergeLayout">
+              <option value="vertical">Stacked (Photo above Signature)</option>
+              <option value="horizontal">Side by Side</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="generateMergeBtn" class="btn primary" type="button">Merge Images</button>
+          <button id="downloadMergeBtn" class="btn success" type="button" disabled>Download Merged JPG</button>
+        </div>
+        <p class="meta" id="mergeMeta">Upload both a photo and a signature to merge them.</p>
+      </div>
+      <div class="preview-box wide">
+        <canvas id="mergeCanvas" width="600" height="720"></canvas>
+      </div>
+    </section>
+
+    <!-- TAB 4: AGE CALC -->
+    <section id="panel-age" class="panel glass" role="tabpanel">
+      <div class="panel-head">
+        <h2>Exam Age Calculator</h2>
+        <p>Calculate exact age as of any recruitment notification cutoff date.</p>
+      </div>
+      <div class="controls">
+        <div class="field-row">
+          <div class="field">
+            <label for="dobInput">Date of Birth</label>
+            <input type="date" id="dobInput" />
+          </div>
+          <div class="field">
+            <label for="cutoffInput">Cutoff / Exam Date</label>
+            <input type="date" id="cutoffInput" />
+          </div>
+        </div>
+        <div class="actions">
+          <button id="calcAgeBtn" class="btn primary" type="button">Calculate Age</button>
+        </div>
+        <div class="result-card" id="ageResult">Select dates and tap Calculate Age.</div>
+      </div>
+    </section>
+
+    <!-- AD SLOT BOTTOM (Adsterra ready) -->
+    <section class="glass ad-slot" aria-label="Advertisement slot bottom">
+      <span class="ad-badge">SPONSORED</span>
+      <div id="adsterra-bottom">Adsterra Footer Banner / Native Ad ready slot</div>
+    </section>
+  </main>
+
+  <footer class="glass footer">
+    <span>ParikshaKit · 100% browser-based processing (private &amp; fast)</span>
+    <span id="swStatus">Ready</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
