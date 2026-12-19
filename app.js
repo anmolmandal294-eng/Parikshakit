@@ -109,9 +109,28 @@
   const outHeight = document.getElementById('outHeight');
   const qualityRange = document.getElementById('qualityRange');
   const brightRange = document.getElementById('brightRange');
+  const fitMode = document.getElementById('fitMode');
+  const cropZoom = document.getElementById('cropZoom');
+  const cropX = document.getElementById('cropX');
+  const cropY = document.getElementById('cropY');
+  const cropZoomVal = document.getElementById('cropZoomVal');
+  const cropXVal = document.getElementById('cropXVal');
+  const cropYVal = document.getElementById('cropYVal');
+
   const qualityVal = document.getElementById('qualityVal');
   const brightVal = document.getElementById('brightVal');
   const signWhitener = document.getElementById('signWhitener');
+  const bgRemoveToggle = document.getElementById('bgRemoveToggle');
+  const bgControls = document.getElementById('bgControls');
+  const bgSwatches = document.getElementById('bgSwatches');
+  const bgCustomColor = document.getElementById('bgCustomColor');
+  const bgCustomDot = document.getElementById('bgCustomDot');
+  const bgTolerance = document.getElementById('bgTolerance');
+  const bgFeather = document.getElementById('bgFeather');
+  const bgTolVal = document.getElementById('bgTolVal');
+  const bgFeatherVal = document.getElementById('bgFeatherVal');
+  let selectedBgColor = '#ffffff';
+
   const addBorder = document.getElementById('addBorder');
   const stampName = document.getElementById('stampName');
   const stampDop = document.getElementById('stampDop');
@@ -220,6 +239,95 @@
     }, mime, targetQ);
   }
 
+  function hexToRgb(hex) {
+    const clean = (hex || '#ffffff').replace('#', '');
+    const num = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
+    return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+  }
+
+  function applyBackgroundReplace(ctx, w, h, bgHex, tolerance, feather) {
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const data = imgData.data;
+    const [br, bg, bb] = hexToRgb(bgHex);
+
+    // Sample background colour from top corners & upper-side edges
+    const samples = [];
+    const pts = [
+      [2, 2], [w - 3, 2], [Math.floor(w * 0.5), 2],
+      [2, Math.floor(h * 0.2)], [w - 3, Math.floor(h * 0.2)],
+      [2, Math.floor(h * 0.4)], [w - 3, Math.floor(h * 0.4)]
+    ];
+    for (const [sx, sy] of pts) {
+      const idx = (Math.max(0, Math.min(h - 1, sy)) * w + Math.max(0, Math.min(w - 1, sx))) * 4;
+      samples.push([data[idx], data[idx + 1], data[idx + 2]]);
+    }
+
+    // Distance to closest sampled border colour (fast RGB Euclidean)
+    const tolSq = tolerance * tolerance * 3;
+    const softMax = tolerance + feather;
+    const softSq = softMax * softMax * 3;
+
+    function minDistSq(r, g, b) {
+      let best = 1e9;
+      for (let i = 0; i < samples.length; i++) {
+        const s = samples[i];
+        const dr = r - s[0];
+        const dg = g - s[1];
+        const db = b - s[2];
+        const d = dr * dr + dg * dg + db * db;
+        if (d < best) best = d;
+      }
+      return best;
+    }
+
+    // BFS flood-fill starting from top, left, and right borders
+    const total = w * h;
+    const visited = new Uint8Array(total);
+    const queue = new Int32Array(total);
+    let head = 0, tail = 0;
+
+    function enqueue(px) {
+      if (visited[px]) return;
+      const i = px * 4;
+      const d = minDistSq(data[i], data[i + 1], data[i + 2]);
+      if (d <= softSq) {
+        visited[px] = 1;
+        queue[tail++] = px;
+      }
+    }
+
+    for (let x = 0; x < w; x++) enqueue(x);
+    for (let y = 1; y < Math.floor(h * 0.92); y++) {
+      enqueue(y * w);
+      enqueue(y * w + (w - 1));
+    }
+
+    while (head < tail) {
+      const px = queue[head++];
+      const i = px * 4;
+      const d = minDistSq(data[i], data[i + 1], data[i + 2]);
+      if (d <= tolSq) {
+        data[i] = br;
+        data[i + 1] = bg;
+        data[i + 2] = bb;
+      } else {
+        const t = Math.max(0, Math.min(1, (Math.sqrt(d) - Math.sqrt(tolSq)) / Math.max(1, Math.sqrt(softSq) - Math.sqrt(tolSq))));
+        data[i] = Math.round(br * (1 - t) + data[i] * t);
+        data[i + 1] = Math.round(bg * (1 - t) + data[i + 1] * t);
+        data[i + 2] = Math.round(bb * (1 - t) + data[i + 2] * t);
+      }
+
+      const x = px % w;
+      const y = (px - x) / w;
+      if (x > 0) enqueue(px - 1);
+      if (x < w - 1) enqueue(px + 1);
+      if (y > 0) enqueue(px - w);
+      if (y < h - 1) enqueue(px + w);
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+  }
+
   function renderStudio(autoFit = false) {
     if (!studioImg) return;
     const w = Math.min(4000, Math.max(32, parseInt(outWidth.value, 10) || 350));
@@ -234,7 +342,31 @@
     const filters = [`brightness(${brightRange.value}%)`];
     if (signWhitener.checked) filters.push('contrast(190%) grayscale(100%)');
     ctx.filter = filters.join(' ');
-    ctx.drawImage(studioImg, 0, 0, w, h);
+    const iw = studioImg.naturalWidth || studioImg.width;
+    const ih = studioImg.naturalHeight || studioImg.height;
+    const mode = fitMode ? fitMode.value : 'cover';
+    const zoom = cropZoom ? (parseInt(cropZoom.value, 10) / 100) : 1;
+    const panX = cropX ? (parseInt(cropX.value, 10) / 100) : 0.5;
+    const panY = cropY ? (parseInt(cropY.value, 10) / 100) : 0.25;
+
+    if (mode === 'stretch') {
+      ctx.drawImage(studioImg, 0, 0, w, h);
+    } else if (mode === 'contain') {
+      const baseScale = Math.min(w / iw, h / ih) * zoom;
+      const dw = iw * baseScale;
+      const dh = ih * baseScale;
+      const dx = (w - dw) * panX;
+      const dy = (h - dh) * panY;
+      ctx.drawImage(studioImg, dx, dy, dw, dh);
+    } else {
+      // 'cover': real passport aspect ratio, zero stretching, zoom + pan crop
+      const baseScale = Math.max(w / iw, h / ih) * zoom;
+      const dw = iw * baseScale;
+      const dh = ih * baseScale;
+      const dx = (w - dw) * panX;
+      const dy = (h - dh) * panY;
+      ctx.drawImage(studioImg, dx, dy, dw, dh);
+    }
     ctx.filter = 'none';
 
     const nameText = stampName.value.trim();
@@ -266,7 +398,9 @@
       lastBlob = blob;
       const kb = blob.size / 1024;
       const kbText = kb.toFixed(1);
-      studioOutputChip.textContent = `${w} × ${h} px · ${kbText} KB`;
+      const cmW = (w / 300 * 2.54).toFixed(1);
+      const cmH = (h / 300 * 2.54).toFixed(1);
+      studioOutputChip.textContent = `${w}×${h} px (${cmW}×${cmH} cm) · ${kbText} KB`;
       studioMeta.classList.remove('preset-status-ok', 'preset-status-warn');
 
       if (autoFit && usedQ !== q) {
@@ -320,6 +454,10 @@
       qualityRange.value = p.q;
       qualityVal.textContent = p.q + '%';
       signWhitener.checked = Boolean(p.whiten);
+      if (fitMode) fitMode.value = p.whiten ? 'contain' : 'cover';
+      if (cropZoom) { cropZoom.value = 100; cropZoomVal.textContent = '100%'; }
+      if (cropX) { cropX.value = 50; cropXVal.textContent = '50%'; }
+      if (cropY) { cropY.value = p.whiten ? 50 : 25; cropYVal.textContent = (p.whiten ? 50 : 25) + '%'; }
       renderStudio(true);
     }
   });
@@ -333,6 +471,65 @@
     qualityVal.textContent = qualityRange.value + '%';
     renderStudio(false);
   });
+
+  if (fitMode) fitMode.addEventListener('change', () => renderStudio(false));
+  if (cropZoom) cropZoom.addEventListener('input', () => { cropZoomVal.textContent = cropZoom.value + '%'; renderStudio(false); });
+  if (cropX) cropX.addEventListener('input', () => { cropXVal.textContent = cropX.value + '%'; renderStudio(false); });
+  if (cropY) cropY.addEventListener('input', () => { cropYVal.textContent = cropY.value + '%'; renderStudio(false); });
+
+  // ---- v9 Background Remover Controls ----
+  function syncBgControlsState() {
+    if (!bgControls || !bgRemoveToggle) return;
+    bgControls.classList.toggle('is-disabled', !bgRemoveToggle.checked);
+  }
+  if (bgRemoveToggle) {
+    bgRemoveToggle.addEventListener('change', () => {
+      syncBgControlsState();
+      renderStudio(false);
+    });
+    syncBgControlsState();
+  }
+  if (bgSwatches) {
+    bgSwatches.querySelectorAll('button.swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        bgSwatches.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        selectedBgColor = btn.dataset.bg || '#ffffff';
+        if (bgRemoveToggle && !bgRemoveToggle.checked) {
+          bgRemoveToggle.checked = true;
+          syncBgControlsState();
+        }
+        renderStudio(false);
+      });
+    });
+  }
+  if (bgCustomColor) {
+    bgCustomColor.addEventListener('input', () => {
+      selectedBgColor = bgCustomColor.value;
+      if (bgCustomDot) bgCustomDot.style.background = selectedBgColor;
+      if (bgSwatches) {
+        bgSwatches.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+        bgCustomColor.closest('.swatch').classList.add('active');
+      }
+      if (bgRemoveToggle && !bgRemoveToggle.checked) {
+        bgRemoveToggle.checked = true;
+        syncBgControlsState();
+      }
+      renderStudio(false);
+    });
+  }
+  if (bgTolerance) {
+    bgTolerance.addEventListener('input', () => {
+      bgTolVal.textContent = bgTolerance.value;
+      renderStudio(false);
+    });
+  }
+  if (bgFeather) {
+    bgFeather.addEventListener('input', () => {
+      bgFeatherVal.textContent = bgFeather.value;
+      renderStudio(false);
+    });
+  }
 
   brightRange.addEventListener('input', () => {
     brightVal.textContent = brightRange.value + '%';
@@ -363,18 +560,24 @@
     presetSelect.value = 'custom';
     updatePresetCard();
     if (typeof updateTriggerLabel === 'function') updateTriggerLabel();
-    outWidth.value = 350;
-    outHeight.value = 450;
+    outWidth.value = 413;
+    outHeight.value = 531;
+    if (fitMode) fitMode.value = 'cover';
+    if (cropZoom) { cropZoom.value = 100; cropZoomVal.textContent = '100%'; }
+    if (cropX) { cropX.value = 50; cropXVal.textContent = '50%'; }
+    if (cropY) { cropY.value = 25; cropYVal.textContent = '25%'; }
     qualityRange.value = 85;
     qualityVal.textContent = '85%';
     brightRange.value = 105;
     brightVal.textContent = '105%';
     signWhitener.checked = false;
+    if (bgRemoveToggle) { bgRemoveToggle.checked = false; syncBgControlsState(); }
+    selectedBgColor = '#ffffff';
     addBorder.checked = false;
     stampName.value = '';
     stampDop.value = '';
-    studioCanvas.width = 350;
-    studioCanvas.height = 450;
+    studioCanvas.width = 413;
+    studioCanvas.height = 531;
     drawPlaceholder(studioCanvas, 'No image selected', 'Upload a photo or signature on the left');
     studioOutputChip.textContent = '— × — px · — KB';
     studioMeta.classList.remove('preset-status-ok', 'preset-status-warn');

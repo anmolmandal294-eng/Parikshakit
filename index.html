@@ -186,11 +186,103 @@
             <div class="grid-2col">
               <div class="field">
                 <label for="outWidth">Width (px)</label>
-                <input type="number" id="outWidth" value="350" min="32" max="4000" inputmode="numeric" />
+                <input type="number" id="outWidth" value="413" min="32" max="4000" inputmode="numeric" />
               </div>
               <div class="field">
                 <label for="outHeight">Height (px)</label>
-                <input type="number" id="outHeight" value="450" min="32" max="4000" inputmode="numeric" />
+                <input type="number" id="outHeight" value="531" min="32" max="4000" inputmode="numeric" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Crop & Framing -->
+          <div class="control-group">
+            <span class="group-title">Crop &amp; Passport Framing</span>
+            <div class="field">
+              <label for="fitMode">Fit Mode (Prevents Stretching)</label>
+              <select id="fitMode">
+                <option value="cover" selected>Auto Crop — Real Ratio (No Stretch)</option>
+                <option value="contain">Fit Full Image (White Padding)</option>
+                <option value="stretch">Stretch (Not Recommended)</option>
+              </select>
+            </div>
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="cropZoom">Crop Zoom (Head &amp; Shoulders)</label>
+                <span class="value-badge" id="cropZoomVal">100%</span>
+              </div>
+              <input type="range" id="cropZoom" min="100" max="260" value="100" />
+            </div>
+            <div class="grid-2col">
+              <div class="slider-field">
+                <div class="slider-head">
+                  <label for="cropX">Left / Right</label>
+                  <span class="value-badge" id="cropXVal">50%</span>
+                </div>
+                <input type="range" id="cropX" min="0" max="100" value="50" />
+              </div>
+              <div class="slider-field">
+                <div class="slider-head">
+                  <label for="cropY">Up / Down</label>
+                  <span class="value-badge" id="cropYVal">25%</span>
+                </div>
+                <input type="range" id="cropY" min="0" max="100" value="25" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Background Remover & Color Changer -->
+          <div class="control-group">
+            <span class="group-title">Background Remover &amp; Exam Colour</span>
+            <label class="toggle-row" for="bgRemoveToggle">
+              <div class="toggle-copy">
+                <strong>Auto Background Remover</strong>
+                <span>100% local edge-aware removal (no server upload)</span>
+              </div>
+              <input type="checkbox" id="bgRemoveToggle" class="toggle-input" />
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            </label>
+
+            <div class="bg-controls" id="bgControls">
+              <div class="field">
+                <label>Set Background Colour (as per Exam Form)</label>
+                <div class="bg-swatches" id="bgSwatches" role="radiogroup" aria-label="Background colour presets">
+                  <button type="button" class="swatch active" data-bg="#ffffff" title="Pure White (UPSC / NEET / Passport)" aria-label="Pure White">
+                    <span class="swatch-dot" style="background:#ffffff;"></span><span>White</span>
+                  </button>
+                  <button type="button" class="swatch" data-bg="#3b82f6" title="Passport Blue (State / Police Exams)" aria-label="Passport Blue">
+                    <span class="swatch-dot" style="background:#3b82f6;"></span><span>Blue</span>
+                  </button>
+                  <button type="button" class="swatch" data-bg="#93c5fd" title="Sky Blue (Light Blue ID)" aria-label="Sky Blue">
+                    <span class="swatch-dot" style="background:#93c5fd;"></span><span>Sky Blue</span>
+                  </button>
+                  <button type="button" class="swatch" data-bg="#f1f5f9" title="Off-White / Cream" aria-label="Off-White">
+                    <span class="swatch-dot" style="background:#f1f5f9;"></span><span>Off-White</span>
+                  </button>
+                  <button type="button" class="swatch" data-bg="#d1d5db" title="Light Grey" aria-label="Light Grey">
+                    <span class="swatch-dot" style="background:#d1d5db;"></span><span>Grey</span>
+                  </button>
+                  <label class="swatch swatch-custom" title="Custom background colour">
+                    <input type="color" id="bgCustomColor" value="#2563eb" class="sr-only" />
+                    <span class="swatch-dot swatch-rainbow" id="bgCustomDot"></span><span>Custom</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="slider-field">
+                <div class="slider-head">
+                  <label for="bgTolerance">Removal Sensitivity (Tolerance)</label>
+                  <span class="value-badge" id="bgTolVal">38</span>
+                </div>
+                <input type="range" id="bgTolerance" min="10" max="95" value="38" />
+              </div>
+
+              <div class="slider-field">
+                <div class="slider-head">
+                  <label for="bgFeather">Edge Softness (Feather)</label>
+                  <span class="value-badge" id="bgFeatherVal">18</span>
+                </div>
+                <input type="range" id="bgFeather" min="0" max="45" value="18" />
               </div>
             </div>
           </div>
@@ -268,7 +360,7 @@
             <span class="output-chip" id="studioOutputChip">— × — px · — KB</span>
           </div>
           <div class="canvas-stage">
-            <canvas id="studioCanvas" width="350" height="450"></canvas>
+            <canvas id="studioCanvas" width="413" height="531"></canvas>
           </div>
         </div>
       </div>
