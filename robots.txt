@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://anmolmandal294-eng.github.io/ParikshaKit/sitemap.xml
