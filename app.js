@@ -116,6 +116,18 @@
   const cropZoomVal = document.getElementById('cropZoomVal');
   const cropXVal = document.getElementById('cropXVal');
   const cropYVal = document.getElementById('cropYVal');
+  const bioAutoToggle = document.getElementById('bioAutoToggle');
+  const bioGuideToggle = document.getElementById('bioGuideToggle');
+  const bioRunBtn = document.getElementById('bioRunBtn');
+  const bioStatus = document.getElementById('bioStatus');
+  const bioGuideCanvas = document.getElementById('bioGuideCanvas');
+  const cropRotate = document.getElementById('cropRotate');
+  const cropRotateVal = document.getElementById('cropRotateVal');
+  let faceDetector = null;
+  let fdLoadPromise = null;
+  let fdFailed = false;
+  let lastFaceDet = null; // { eyeMidX, eyeMidY, angleDeg, headH, chinY, topHeadY }
+
 
   const qualityVal = document.getElementById('qualityVal');
   const brightVal = document.getElementById('brightVal');
@@ -239,6 +251,100 @@
     }, mime, targetQ);
   }
 
+  // ---- v11 AI PORTRAIT BACKGROUND REMOVER (MediaPipe SelfieSegmentation, No API Key) ----
+  let selfieSegmenter = null;
+  let aiLoadPromise = null;
+  let aiFailed = false;
+  let lastStudioAiMask = null;
+  let lastStudioMaskKey = '';
+  let lastA4AiMask = null;
+  let lastA4MaskKey = '';
+
+  function setAiStatus(text) {
+    const el1 = document.getElementById('bgAiStatus');
+    const el2 = document.getElementById('a4BgAiStatus');
+    if (el1) el1.textContent = text;
+    if (el2) el2.textContent = text;
+  }
+
+  function ensureSelfieSegmenter() {
+    if (aiFailed) return Promise.resolve(null);
+    if (selfieSegmenter) return Promise.resolve(selfieSegmenter);
+    if (aiLoadPromise) return aiLoadPromise;
+    if (typeof SelfieSegmentation === 'undefined') {
+      aiFailed = true;
+      return Promise.resolve(null);
+    }
+    setAiStatus('Loading AI portrait model (first time only)...');
+    aiLoadPromise = new Promise(resolve => {
+      try {
+        const seg = new SelfieSegmentation({
+          locateFile: file => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
+        });
+        seg.setOptions({ modelSelection: 0 }); // 0 = general (higher accuracy for passport portraits)
+        selfieSegmenter = seg;
+        setAiStatus('AI portrait model ready (no API key)');
+        resolve(seg);
+      } catch (err) {
+        aiFailed = true;
+        setAiStatus('Offline fallback active (connect once for AI)');
+        resolve(null);
+      }
+    });
+    return aiLoadPromise;
+  }
+
+  function runAiSegmentation(sourceCanvas) {
+    return ensureSelfieSegmenter().then(seg => {
+      if (!seg) return null;
+      return new Promise(resolve => {
+        const timer = setTimeout(() => resolve(null), 15000);
+        seg.onResults(results => {
+          clearTimeout(timer);
+          if (!results || !results.segmentationMask) return resolve(null);
+          const mc = document.createElement('canvas');
+          mc.width = sourceCanvas.width;
+          mc.height = sourceCanvas.height;
+          const mctx = mc.getContext('2d');
+          mctx.drawImage(results.segmentationMask, 0, 0, mc.width, mc.height);
+          resolve(mc);
+        });
+        try {
+          seg.send({ image: sourceCanvas }).catch(() => {
+            clearTimeout(timer);
+            resolve(null);
+          });
+        } catch (e) {
+          clearTimeout(timer);
+          resolve(null);
+        }
+      });
+    });
+  }
+
+  function compositeWithAiMask(ctx, sourceCanvas, maskCanvas, bgHex, featherPx) {
+    const w = sourceCanvas.width;
+    const h = sourceCanvas.height;
+
+    // 1. Cut out the person using soft mask
+    const fgCanvas = document.createElement('canvas');
+    fgCanvas.width = w;
+    fgCanvas.height = h;
+    const fctx = fgCanvas.getContext('2d');
+    if (featherPx > 0) fctx.filter = `blur(${(featherPx / 15).toFixed(1)}px)`;
+    fctx.drawImage(maskCanvas, 0, 0, w, h);
+    fctx.filter = 'none';
+    fctx.globalCompositeOperation = 'source-in';
+    fctx.drawImage(sourceCanvas, 0, 0, w, h);
+    fctx.globalCompositeOperation = 'source-over';
+
+    // 2. Fill clean solid exam background colour & draw crisp person cutout on top
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = bgHex || '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(fgCanvas, 0, 0, w, h);
+  }
+
   function hexToRgb(hex) {
     const clean = (hex || '#ffffff').replace('#', '');
     const num = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
@@ -328,6 +434,228 @@
     ctx.putImageData(imgData, 0, 0);
   }
 
+  // ---- v12 BIOMETRIC PASSPORT AUTO-ALIGN (35x45mm: Head ~33.8mm [75%], Eye line ~23–29mm from bottom) ----
+  function setBioStatus(text) {
+    if (bioStatus) bioStatus.textContent = text;
+  }
+
+  function ensureFaceDetector() {
+    if (fdFailed) return Promise.resolve(null);
+    if (faceDetector) return Promise.resolve(faceDetector);
+    if (fdLoadPromise) return fdLoadPromise;
+    if (typeof FaceDetection === 'undefined') {
+      fdFailed = true;
+      return Promise.resolve(null);
+    }
+    setBioStatus('Loading AI face detector...');
+    fdLoadPromise = new Promise(resolve => {
+      try {
+        const fd = new FaceDetection({
+          locateFile: file => `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/${file}`
+        });
+        fd.setOptions({ model: 'full', minDetectionConfidence: 0.45 });
+        faceDetector = fd;
+        resolve(fd);
+      } catch (e) {
+        fdFailed = true;
+        setBioStatus('Face detector unavailable (use manual sliders)');
+        resolve(null);
+      }
+    });
+    return fdLoadPromise;
+  }
+
+  function detectFaceBiometrics(img) {
+    return ensureFaceDetector().then(fd => {
+      if (!fd) return null;
+      return new Promise(resolve => {
+        const timer = setTimeout(() => resolve(null), 10000);
+        // Send a reasonably sized canvas copy for fast mobile detection
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        const maxSide = 720;
+        const sc = Math.min(1, maxSide / Math.max(iw, ih));
+        const tc = document.createElement('canvas');
+        tc.width = Math.max(64, Math.round(iw * sc));
+        tc.height = Math.max(64, Math.round(ih * sc));
+        tc.getContext('2d').drawImage(img, 0, 0, tc.width, tc.height);
+
+        fd.onResults(results => {
+          clearTimeout(timer);
+          if (!results || !results.detections || !results.detections.length) return resolve(null);
+          // Pick largest face
+          let best = results.detections[0];
+          let bestArea = 0;
+          for (const d of results.detections) {
+            const bb = d.boundingBox || {};
+            const area = (bb.width || 0) * (bb.height || 0);
+            if (area > bestArea) { bestArea = area; best = d; }
+          }
+          const bb = best.boundingBox;
+          const lm = best.landmarks || [];
+          // MediaPipe FaceDetection landmarks: 0 = right eye, 1 = left eye, 2 = nose tip, 3 = mouth, 4 = right ear tragion, 5 = left ear tragion
+          const cx = bb.xCenter * iw;
+          const cy = bb.yCenter * ih;
+          const bw = bb.width * iw;
+          const bh = bb.height * ih;
+
+          let eyeMidX = cx;
+          let eyeMidY = cy - bh * 0.14;
+          let angleDeg = 0;
+
+          if (lm.length >= 2) {
+            const e1x = lm[0].x * iw, e1y = lm[0].y * ih;
+            const e2x = lm[1].x * iw, e2y = lm[1].y * ih;
+            eyeMidX = (e1x + e2x) / 2;
+            eyeMidY = (e1y + e2y) / 2;
+            // Ensure left-to-right ordering so tilt stays small
+            const dx = Math.abs(e2x - e1x);
+            const dy = (e2x >= e1x) ? (e2y - e1y) : (e1y - e2y);
+            if (dx > 5) {
+              angleDeg = -(Math.atan2(dy, dx) * 180 / Math.PI);
+              angleDeg = Math.max(-25, Math.min(25, Math.round(angleDeg * 2) / 2));
+            }
+          }
+
+          // Estimate full head height (top of hair to chin) from bounding box
+          // Face bbox usually covers eyebrows-to-chin; full head + hair is ~1.36x bbox height
+          const headH = bh * 1.38;
+          const chinY = cy + bh * 0.54;
+          const topHeadY = chinY - headH;
+
+          resolve({
+            cx, cy, bw, bh,
+            eyeMidX, eyeMidY, angleDeg,
+            headH, chinY, topHeadY, iw, ih
+          });
+        });
+
+        try {
+          fd.send({ image: tc }).catch(() => {
+            clearTimeout(timer);
+            resolve(null);
+          });
+        } catch (err) {
+          clearTimeout(timer);
+          resolve(null);
+        }
+      });
+    });
+  }
+
+  function applyBiometricAutoAlign(img, cb) {
+    if (!img) return;
+    if (!bioAutoToggle || !bioAutoToggle.checked || signWhitener.checked) {
+      if (cb) cb();
+      return;
+    }
+    setBioStatus('Detecting face, eyes & tilt...');
+    detectFaceBiometrics(img).then(det => {
+      if (!det) {
+        lastFaceDet = null;
+        setBioStatus('No face auto-detected — adjust sliders manually');
+        if (cb) cb();
+        return;
+      }
+      lastFaceDet = det;
+      // Set straightening angle
+      if (cropRotate) {
+        cropRotate.value = det.angleDeg;
+        cropRotateVal.textContent = det.angleDeg + '°';
+      }
+      // Calculate exact zoom & pan so head height is ~75% (33.8 mm / 45 mm)
+      // and eye line sits around ~42% from top (~26 mm from bottom, right inside 22.5–29.2 mm spec)
+      const w = Math.min(4000, Math.max(32, parseInt(outWidth.value, 10) || 413));
+      const h = Math.min(4000, Math.max(32, parseInt(outHeight.value, 10) || 531));
+      const targetHeadPx = h * 0.72; // ~32.4 mm (comfortably inside 31.5–36.0 mm)
+      const coverScale = Math.max(w / det.iw, h / det.ih);
+      const desiredScale = targetHeadPx / Math.max(10, det.headH);
+      const zoomPct = Math.round(Math.max(80, Math.min(260, (desiredScale / coverScale) * 100)));
+
+      if (fitMode) fitMode.value = 'cover';
+      if (cropZoom) {
+        cropZoom.value = zoomPct;
+        cropZoomVal.textContent = zoomPct + '%';
+      }
+
+      // Compute panX and panY percentages matching renderStudio draw logic
+      const finalScale = coverScale * (zoomPct / 100);
+      const dw = det.iw * finalScale;
+      const dh = det.ih * finalScale;
+      const targetEyeY = h * 0.43; // ~25.6 mm from bottom (inside 22.5–29.2 mm)
+      const targetCenterX = w * 0.5;
+
+      const rawDx = targetCenterX - det.eyeMidX * finalScale;
+      const rawDy = targetEyeY - det.eyeMidY * finalScale;
+
+      const denomX = (w - dw);
+      const denomY = (h - dh);
+      const panXPct = Math.abs(denomX) > 2 ? Math.max(0, Math.min(100, Math.round((rawDx / denomX) * 100))) : 50;
+      const panYPct = Math.abs(denomY) > 2 ? Math.max(0, Math.min(100, Math.round((rawDy / denomY) * 100))) : 25;
+
+      if (cropX) { cropX.value = panXPct; cropXVal.textContent = panXPct + '%'; }
+      if (cropY) { cropY.value = panYPct; cropYVal.textContent = panYPct + '%'; }
+
+      lastStudioAiMask = null;
+      lastStudioMaskKey = '';
+      setBioStatus(`Aligned! Tilt ${det.angleDeg}° · Zoom ${zoomPct}% (35×45 mm spec)`);
+      renderStudio(true);
+      if (cb) cb();
+    });
+  }
+
+  function drawBiometricGuides(w, h) {
+    if (!bioGuideCanvas) return;
+    if (!bioGuideToggle || !bioGuideToggle.checked || signWhitener.checked) {
+      bioGuideCanvas.hidden = true;
+      return;
+    }
+    bioGuideCanvas.hidden = false;
+    bioGuideCanvas.width = w;
+    bioGuideCanvas.height = h;
+    const g = bioGuideCanvas.getContext('2d');
+    g.clearRect(0, 0, w, h);
+
+    const green = 'rgba(5, 150, 105, 0.88)';
+    const softGreen = 'rgba(5, 150, 105, 0.45)';
+    g.strokeStyle = green;
+    g.lineWidth = Math.max(1.2, Math.round(w * 0.0035));
+
+    // Top of head line (~8% from top)
+    const yTop = Math.round(h * 0.08);
+    // Eye line (~43% from top = ~25.6mm from bottom on 45mm photo)
+    const yEye = Math.round(h * 0.43);
+    // Chin line (~80% from top -> head height = ~72% = ~32.4mm)
+    const yChin = Math.round(h * 0.80);
+
+    // Draw horizontal dashed lines
+    g.setLineDash([6, 4]);
+    [yTop, yEye, yChin].forEach((y, i) => {
+      g.beginPath();
+      g.moveTo(0, y);
+      g.lineTo(w, y);
+      g.strokeStyle = i === 1 ? green : softGreen;
+      g.stroke();
+    });
+
+    // Center vertical line for nose/ear symmetry
+    g.beginPath();
+    g.moveTo(w / 2, 0);
+    g.lineTo(w / 2, h);
+    g.strokeStyle = 'rgba(5, 150, 105, 0.30)';
+    g.stroke();
+    g.setLineDash([]);
+
+    // Small clean labels (preview overlay only)
+    const fs = Math.max(9, Math.round(h * 0.025));
+    g.font = `700 ${fs}px system-ui, sans-serif`;
+    g.fillStyle = '#047857';
+    g.textAlign = 'left';
+    g.fillText('Head Top', 6, Math.max(fs + 2, yTop - 4));
+    g.fillText('Eye Line (23–29mm)', 6, yEye - 4);
+    g.fillText('Chin Line', 6, yChin + fs + 2);
+  }
+
   function renderStudio(autoFit = false) {
     if (!studioImg) return;
     const rawW = parseInt(outWidth.value, 10);
@@ -352,6 +680,13 @@
     const panX = cropX ? (parseInt(cropX.value, 10) / 100) : 0.5;
     const panY = cropY ? (parseInt(cropY.value, 10) / 100) : 0.25;
 
+    const rotDeg = cropRotate ? parseFloat(cropRotate.value) || 0 : 0;
+    ctx.save();
+    if (rotDeg !== 0) {
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate((rotDeg * Math.PI) / 180);
+      ctx.translate(-w / 2, -h / 2);
+    }
     if (mode === 'stretch') {
       ctx.drawImage(studioImg, 0, 0, w, h);
     } else if (mode === 'contain') {
@@ -362,7 +697,7 @@
       const dy = (h - dh) * panY;
       ctx.drawImage(studioImg, dx, dy, dw, dh);
     } else {
-      // 'cover': real passport aspect ratio, zero stretching, zoom + pan crop
+      // 'cover': real passport aspect ratio, zero stretching, zoom + pan crop + tilt straighten
       const baseScale = Math.max(w / iw, h / ih) * zoom;
       const dw = iw * baseScale;
       const dh = ih * baseScale;
@@ -370,12 +705,34 @@
       const dy = (h - dh) * panY;
       ctx.drawImage(studioImg, dx, dy, dw, dh);
     }
+    ctx.restore();
     ctx.filter = 'none';
 
     if (bgRemoveToggle && bgRemoveToggle.checked && !signWhitener.checked) {
-      const tol = bgTolerance ? parseInt(bgTolerance.value, 10) : 38;
       const fea = bgFeather ? parseInt(bgFeather.value, 10) : 18;
-      applyBackgroundReplace(ctx, w, h, selectedBgColor, tol, fea);
+      const srcSnap = document.createElement('canvas');
+      srcSnap.width = w;
+      srcSnap.height = h;
+      srcSnap.getContext('2d').drawImage(studioCanvas, 0, 0);
+      const maskKey = `${iw}x${ih}|${w}x${h}|${mode}|${zoom}|${panX}|${panY}|${rotDeg}|${brightRange.value}`;
+
+      if (lastStudioAiMask && lastStudioMaskKey === maskKey) {
+        compositeWithAiMask(ctx, srcSnap, lastStudioAiMask, selectedBgColor, fea);
+      } else {
+        setAiStatus('Removing background with AI...');
+        runAiSegmentation(srcSnap).then(mask => {
+          if (mask) {
+            lastStudioAiMask = mask;
+            lastStudioMaskKey = maskKey;
+            setAiStatus('AI cutout done (free & local)');
+            renderStudio(false);
+          } else {
+            const tol = bgTolerance ? parseInt(bgTolerance.value, 10) : 38;
+            setAiStatus('Using edge fallback (check internet for AI)');
+            applyBackgroundReplace(ctx, w, h, selectedBgColor, tol, fea);
+          }
+        });
+      }
     }
 
     const nameText = stampName.value.trim();
@@ -434,6 +791,8 @@
       }
     };
 
+    drawBiometricGuides(w, h);
+
     if (autoFit && preset) {
       encodeWithinPreset(studioCanvas, mime, q, preset, finish);
     } else {
@@ -444,12 +803,15 @@
   bindDropzone(studioDropzone, studioFile, file => {
     loadImageFromFile(file, (img, f) => {
       studioImg = img;
+      lastStudioAiMask = null;
+      lastStudioMaskKey = '';
       studioDropzone.classList.add('has-file');
       studioDzEmpty.hidden = true;
       studioDzFilled.hidden = false;
       studioFileName.textContent = f.name;
       studioFileMeta.textContent = `${img.naturalWidth} × ${img.naturalHeight} px · ${(f.size / 1024).toFixed(0)} KB`;
       renderStudio(true);
+      applyBiometricAutoAlign(img);
     }, msg => { studioMeta.textContent = msg; });
   });
 
@@ -485,6 +847,25 @@
   if (cropZoom) cropZoom.addEventListener('input', () => { cropZoomVal.textContent = cropZoom.value + '%'; renderStudio(false); });
   if (cropX) cropX.addEventListener('input', () => { cropXVal.textContent = cropX.value + '%'; renderStudio(false); });
   if (cropY) cropY.addEventListener('input', () => { cropYVal.textContent = cropY.value + '%'; renderStudio(false); });
+  if (cropRotate) cropRotate.addEventListener('input', () => {
+    cropRotateVal.textContent = cropRotate.value + '°';
+    renderStudio(false);
+  });
+  if (bioGuideToggle) bioGuideToggle.addEventListener('change', () => {
+    if (studioImg) drawBiometricGuides(studioCanvas.width, studioCanvas.height);
+    else if (bioGuideCanvas) bioGuideCanvas.hidden = !bioGuideToggle.checked;
+  });
+  if (bioAutoToggle) bioAutoToggle.addEventListener('change', () => {
+    if (bioAutoToggle.checked && studioImg) applyBiometricAutoAlign(studioImg);
+  });
+  if (bioRunBtn) bioRunBtn.addEventListener('click', () => {
+    if (!studioImg) {
+      setBioStatus('Pehle photo upload karein');
+      return;
+    }
+    applyBiometricAutoAlign(studioImg);
+  });
+
 
   // ---- v9 Background Remover Controls ----
   function syncBgControlsState() {
@@ -575,6 +956,8 @@
     if (cropZoom) { cropZoom.value = 100; cropZoomVal.textContent = '100%'; }
     if (cropX) { cropX.value = 50; cropXVal.textContent = '50%'; }
     if (cropY) { cropY.value = 25; cropYVal.textContent = '25%'; }
+    if (cropRotate) { cropRotate.value = 0; cropRotateVal.textContent = '0°'; }
+    lastFaceDet = null;
     qualityRange.value = 85;
     qualityVal.textContent = '85%';
     brightRange.value = 105;
@@ -875,8 +1258,28 @@
     }
 
     if (a4BgRemoveToggle && a4BgRemoveToggle.checked) {
-      const tol = a4BgTolerance ? parseInt(a4BgTolerance.value, 10) : 40;
-      applyBackgroundReplace(tctx, cellW, cellH, a4BgColor, tol, 18);
+      const srcTile = document.createElement('canvas');
+      srcTile.width = cellW;
+      srcTile.height = cellH;
+      srcTile.getContext('2d').drawImage(tile, 0, 0);
+      const a4Key = `${iw}x${ih}|${cellW}x${cellH}|${mode}`;
+      if (lastA4AiMask && lastA4MaskKey === a4Key) {
+        compositeWithAiMask(tctx, srcTile, lastA4AiMask, a4BgColor, 16);
+      } else {
+        setAiStatus('Removing A4 background with AI...');
+        runAiSegmentation(srcTile).then(mask => {
+          if (mask) {
+            lastA4AiMask = mask;
+            lastA4MaskKey = a4Key;
+            setAiStatus('AI cutout done (applied to all copies)');
+            renderA4();
+          } else {
+            const tol = a4BgTolerance ? parseInt(a4BgTolerance.value, 10) : 40;
+            setAiStatus('Using edge fallback (check internet for AI)');
+            applyBackgroundReplace(tctx, cellW, cellH, a4BgColor, tol, 18);
+          }
+        });
+      }
     }
 
     // Draw full A4 page (1240 x 1754 px @ 150 DPI)
@@ -927,6 +1330,8 @@
   bindDropzone(a4Dropzone, a4File, file => {
     loadImageFromFile(file, (img, f) => {
       a4Img = img;
+      lastA4AiMask = null;
+      lastA4MaskKey = '';
       a4Dropzone.classList.add('has-file');
       a4DzEmpty.hidden = true;
       a4DzFilled.hidden = false;

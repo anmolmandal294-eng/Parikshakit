@@ -1625,3 +1625,30 @@ canvas {
 .swatch-rainbow {
   background: conic-gradient(#ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ef4444);
 }
+
+
+/* ===== v12: BIOMETRIC PASSPORT GUIDE OVERLAY (PREVIEW ONLY) ===== */
+.bio-preview-wrap {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+}
+.bio-preview-wrap canvas#studioCanvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.bio-guide-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.bio-guide-overlay[hidden] {
+  display: none !important;
+}
