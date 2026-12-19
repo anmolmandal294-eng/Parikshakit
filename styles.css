@@ -1439,3 +1439,138 @@ canvas {
     print-color-adjust: exact !important;
   }
 }
+
+
+/* ===== v7 FIX: COMPACT ALL-VISIBLE NAV BAR ON MOBILE ===== */
+@media (max-width: 680px) {
+  .header-inner {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .segmented-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%;
+    padding: 3px;
+    gap: 2px;
+    overflow: visible;
+  }
+  .nav-btn {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 2px;
+    font-size: 0.67rem;
+    line-height: 1.1;
+    min-width: 0;
+  }
+  .nav-btn svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+  .nav-btn span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+}
+
+/* ===== v7 FIX: OMR PREVIEW ZOOM & LEFT-RIGHT SCROLL ===== */
+.omr-preview-toolbar {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.omr-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.omr-zoom-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px;
+}
+.zoom-btn {
+  min-width: 28px;
+  height: 26px;
+  padding: 0 7px;
+  border: none;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+}
+.zoom-btn:hover { background: #e2e8f0; }
+.zoom-btn.zoom-fit {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0 8px;
+}
+.zoom-val {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text);
+  min-width: 38px;
+  text-align: center;
+}
+
+.omr-stage {
+  display: block;
+  padding: 12px;
+  background: #e9edf3;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  max-height: 76vh;
+  text-align: center;
+}
+.omr-zoom-frame {
+  position: relative;
+  display: inline-block;
+  text-align: left;
+  vertical-align: top;
+  margin: 0 auto;
+}
+.omr-zoom-frame .omr-sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+}
+
+@media print {
+  .omr-stage {
+    overflow: visible !important;
+    max-height: none !important;
+    padding: 0 !important;
+  }
+  .omr-zoom-frame {
+    width: 100% !important;
+    height: auto !important;
+    position: static !important;
+  }
+  .omr-zoom-frame .omr-sheet,
+  #omrSheet {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+}

@@ -892,6 +892,7 @@
       html += '</div>';
       omrAnswersWrap.innerHTML = html;
       updateOmrBranding();
+      if (typeof applyOmrScale === 'function') applyOmrScale(omrScale, omrZoomVal.textContent);
     }
 
     // Interactive bubble click toggling
@@ -1015,8 +1016,52 @@
       });
     });
 
+
+    // ---- v7 OMR Zoom & Pan Controller ----
+    const omrStage = document.getElementById('omrStage');
+    const omrZoomFrame = document.getElementById('omrZoomFrame');
+    const omrZoomOutBtn = document.getElementById('omrZoomOut');
+    const omrZoomInBtn = document.getElementById('omrZoomIn');
+    const omrZoomFitBtn = document.getElementById('omrZoomFit');
+    const omrZoomVal = document.getElementById('omrZoomVal');
+    let omrScale = 1;
+
+    function applyOmrScale(scale, label) {
+      omrScale = Math.min(1.6, Math.max(0.32, scale));
+      const baseW = 720;
+      const baseH = omrSheet.scrollHeight || 980;
+      omrSheet.style.transform = `scale(${omrScale})`;
+      omrZoomFrame.style.width = Math.round(baseW * omrScale) + 'px';
+      omrZoomFrame.style.height = Math.round(baseH * omrScale) + 'px';
+      omrZoomVal.textContent = label || (Math.round(omrScale * 100) + '%');
+    }
+
+    function fitOmrToStage() {
+      const availW = (omrStage.clientWidth || window.innerWidth) - 24;
+      const target = availW < 720 ? Math.max(0.32, availW / 720) : 1;
+      applyOmrScale(target, target < 0.99 ? 'Fit' : '100%');
+      omrStage.scrollLeft = 0;
+    }
+
+    omrZoomOutBtn.addEventListener('click', () => applyOmrScale(omrScale - 0.15));
+    omrZoomInBtn.addEventListener('click', () => applyOmrScale(omrScale + 0.15));
+    omrZoomFitBtn.addEventListener('click', fitOmrToStage);
+    window.addEventListener('resize', () => {
+      if (omrZoomVal.textContent === 'Fit') fitOmrToStage();
+    });
+
+    // Ensure switching to Live A4 Preview calculates exact fit width
+    omrViewPreviewBtn.addEventListener('click', () => {
+      setTimeout(fitOmrToStage, 40);
+    });
+    // Also refit when switching main tab to OMR
+    document.querySelectorAll('.nav-btn[data-tab="omr"]').forEach(btn => {
+      btn.addEventListener('click', () => setTimeout(fitOmrToStage, 60));
+    });
+
     // Initial render
     renderOmrSheet();
+    setTimeout(fitOmrToStage, 60);
   }
 
   // ---- TAB 4: AGE CALC ----

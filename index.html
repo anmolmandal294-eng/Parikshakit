@@ -581,12 +581,21 @@
 
         <!-- Right A4 Sheet Preview -->
         <div class="card preview-panel omr-preview-card">
-          <div class="preview-toolbar">
-            <span class="preview-label">A4 OMR Sheet Preview</span>
-            <span class="output-chip" id="omrStatsChip">30 Q · A–D · Emerald</span>
+          <div class="preview-toolbar omr-preview-toolbar">
+            <div class="omr-toolbar-left">
+              <span class="preview-label">A4 Preview</span>
+              <span class="output-chip" id="omrStatsChip">30 Q · A–D</span>
+            </div>
+            <div class="omr-zoom-controls" aria-label="Zoom controls">
+              <button type="button" class="zoom-btn" id="omrZoomOut" aria-label="Zoom out">−</button>
+              <span class="zoom-val" id="omrZoomVal">Fit</span>
+              <button type="button" class="zoom-btn" id="omrZoomIn" aria-label="Zoom in">+</button>
+              <button type="button" class="zoom-btn zoom-fit" id="omrZoomFit">Fit</button>
+            </div>
           </div>
-          <div class="omr-stage">
-            <div class="omr-sheet theme-emerald" id="omrSheet">
+          <div class="omr-stage" id="omrStage">
+            <div class="omr-zoom-frame" id="omrZoomFrame">
+              <div class="omr-sheet theme-emerald" id="omrSheet">
               <!-- Corner Fiducials -->
               <span class="fiducial tl" aria-hidden="true"></span>
               <span class="fiducial tr" aria-hidden="true"></span>
@@ -640,6 +649,7 @@
                   </div>
                 </div>
                 <div class="omr-footer-note" id="omrFooterNote">Generated via ParikshaKit · Print at 100% scale (A4 Portrait)</div>
+              </div>
               </div>
             </div>
           </div>
