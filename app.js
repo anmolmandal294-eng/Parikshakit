@@ -330,8 +330,11 @@
 
   function renderStudio(autoFit = false) {
     if (!studioImg) return;
-    const w = Math.min(4000, Math.max(32, parseInt(outWidth.value, 10) || 350));
-    const h = Math.min(4000, Math.max(32, parseInt(outHeight.value, 10) || 450));
+    const rawW = parseInt(outWidth.value, 10);
+    const rawH = parseInt(outHeight.value, 10);
+    if (!rawW || rawW < 32 || !rawH || rawH < 32) return;
+    const w = Math.min(4000, rawW);
+    const h = Math.min(4000, rawH);
     studioCanvas.width = w;
     studioCanvas.height = h;
     const ctx = studioCanvas.getContext('2d');
@@ -368,6 +371,12 @@
       ctx.drawImage(studioImg, dx, dy, dw, dh);
     }
     ctx.filter = 'none';
+
+    if (bgRemoveToggle && bgRemoveToggle.checked && !signWhitener.checked) {
+      const tol = bgTolerance ? parseInt(bgTolerance.value, 10) : 38;
+      const fea = bgFeather ? parseInt(bgFeather.value, 10) : 18;
+      applyBackgroundReplace(ctx, w, h, selectedBgColor, tol, fea);
+    }
 
     const nameText = stampName.value.trim();
     const dopText = stampDop.value.trim();
@@ -755,53 +764,164 @@
   }
   updateTriggerLabel();
 
-  // ---- TAB 2: A4 SHEET ----
+  // ---- TAB 2: A4 SHEET (Official cm sizes @ 150 DPI, No-Stretch, BG Remover, Studio Sync) ----
   const a4Dropzone = document.getElementById('a4Dropzone');
   const a4File = document.getElementById('a4File');
   const a4DzEmpty = document.getElementById('a4DzEmpty');
   const a4DzFilled = document.getElementById('a4DzFilled');
   const a4FileName = document.getElementById('a4FileName');
   const a4FileMeta = document.getElementById('a4FileMeta');
+  const a4PhotoSize = document.getElementById('a4PhotoSize');
   const a4Copies = document.getElementById('a4Copies');
+  const a4FitMode = document.getElementById('a4FitMode');
+  const a4BgRemoveToggle = document.getElementById('a4BgRemoveToggle');
+  const a4BgControls = document.getElementById('a4BgControls');
+  const a4BgSwatches = document.getElementById('a4BgSwatches');
+  const a4BgCustomColor = document.getElementById('a4BgCustomColor');
+  const a4BgCustomDot = document.getElementById('a4BgCustomDot');
+  const a4BgTolerance = document.getElementById('a4BgTolerance');
+  const a4BgTolVal = document.getElementById('a4BgTolVal');
+  const useStudioForA4Btn = document.getElementById('useStudioForA4Btn');
+  const a4OutputChip = document.getElementById('a4OutputChip');
   const a4Canvas = document.getElementById('a4Canvas');
   const a4Meta = document.getElementById('a4Meta');
   const downloadA4Btn = document.getElementById('downloadA4Btn');
 
   let a4Img = null;
-  drawPlaceholder(a4Canvas, 'A4 Sheet Preview', 'Upload a photo to arrange passport copies');
+  let a4BgColor = '#ffffff';
+  const A4_DPI = 150;
+  const CM_TO_PX = A4_DPI / 2.54; // ~59.055 px per cm (A4 = 1240 x 1754 px)
+
+  drawPlaceholder(a4Canvas, 'A4 Sheet Preview', 'Upload a photo or import from Studio');
+
+  function syncA4BgState() {
+    if (!a4BgControls || !a4BgRemoveToggle) return;
+    a4BgControls.classList.toggle('is-disabled', !a4BgRemoveToggle.checked);
+  }
+  if (a4BgRemoveToggle) {
+    a4BgRemoveToggle.addEventListener('change', () => {
+      syncA4BgState();
+      if (a4Img) renderA4();
+    });
+    syncA4BgState();
+  }
+  if (a4BgSwatches) {
+    a4BgSwatches.querySelectorAll('button.swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        a4BgSwatches.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        a4BgColor = btn.dataset.bg || '#ffffff';
+        if (a4BgRemoveToggle && !a4BgRemoveToggle.checked) {
+          a4BgRemoveToggle.checked = true;
+          syncA4BgState();
+        }
+        if (a4Img) renderA4();
+      });
+    });
+  }
+  if (a4BgCustomColor) {
+    a4BgCustomColor.addEventListener('input', () => {
+      a4BgColor = a4BgCustomColor.value;
+      if (a4BgCustomDot) a4BgCustomDot.style.background = a4BgColor;
+      if (a4BgSwatches) {
+        a4BgSwatches.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+        a4BgCustomColor.closest('.swatch').classList.add('active');
+      }
+      if (a4BgRemoveToggle && !a4BgRemoveToggle.checked) {
+        a4BgRemoveToggle.checked = true;
+        syncA4BgState();
+      }
+      if (a4Img) renderA4();
+    });
+  }
+  if (a4BgTolerance) {
+    a4BgTolerance.addEventListener('input', () => {
+      a4BgTolVal.textContent = a4BgTolerance.value;
+      if (a4Img) renderA4();
+    });
+  }
 
   function renderA4() {
     if (!a4Img) {
-      a4Meta.textContent = 'Please upload a photo first.';
+      a4Meta.textContent = 'Please upload a photo or use Studio photo first.';
       return;
     }
+
+    const sizeStr = a4PhotoSize ? a4PhotoSize.value : '3.5x4.5';
+    const [wCm, hCm] = sizeStr.split('x').map(Number);
+    const cellW = Math.round(wCm * CM_TO_PX);
+    const cellH = Math.round(hCm * CM_TO_PX);
     const copies = parseInt(a4Copies.value, 10) || 12;
-    const cols = copies === 6 ? 2 : copies === 8 ? 2 : copies === 16 ? 4 : 3;
-    const rows = Math.ceil(copies / cols);
+    const mode = a4FitMode ? a4FitMode.value : 'cover';
+
+    // Prepare single processed passport tile on an offscreen canvas (so bg remover runs once, super fast!)
+    const tile = document.createElement('canvas');
+    tile.width = cellW;
+    tile.height = cellH;
+    const tctx = tile.getContext('2d');
+    tctx.fillStyle = '#ffffff';
+    tctx.fillRect(0, 0, cellW, cellH);
+
+    const iw = a4Img.naturalWidth || a4Img.width;
+    const ih = a4Img.naturalHeight || a4Img.height;
+    if (mode === 'contain') {
+      const s = Math.min(cellW / iw, cellH / ih);
+      const dw = iw * s, dh = ih * s;
+      tctx.drawImage(a4Img, (cellW - dw) / 2, (cellH - dh) / 2, dw, dh);
+    } else {
+      const s = Math.max(cellW / iw, cellH / ih);
+      const dw = iw * s, dh = ih * s;
+      tctx.drawImage(a4Img, (cellW - dw) / 2, (cellH - dh) * 0.25, dw, dh);
+    }
+
+    if (a4BgRemoveToggle && a4BgRemoveToggle.checked) {
+      const tol = a4BgTolerance ? parseInt(a4BgTolerance.value, 10) : 40;
+      applyBackgroundReplace(tctx, cellW, cellH, a4BgColor, tol, 18);
+    }
+
+    // Draw full A4 page (1240 x 1754 px @ 150 DPI)
+    const A4_W = 1240;
+    const A4_H = 1754;
+    a4Canvas.width = A4_W;
+    a4Canvas.height = A4_H;
     const ctx = a4Canvas.getContext('2d');
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, a4Canvas.width, a4Canvas.height);
+    ctx.fillRect(0, 0, A4_W, A4_H);
 
-    const pad = 28;
-    const gap = 16;
-    const cellW = (a4Canvas.width - pad * 2 - gap * (cols - 1)) / cols;
-    const cellH = (a4Canvas.height - pad * 2 - gap * (rows - 1)) / rows;
+    const marginX = 48;
+    const marginY = 52;
+    const gap = 22;
+    const maxCols = Math.max(1, Math.floor((A4_W - marginX * 2 + gap) / (cellW + gap)));
+    const maxRows = Math.max(1, Math.floor((A4_H - marginY * 2 + gap) / (cellH + gap)));
+    const maxFit = maxCols * maxRows;
+    const actualCopies = Math.min(copies, maxFit);
+    const cols = Math.min(maxCols, actualCopies);
+    const rows = Math.ceil(actualCopies / cols);
 
-    for (let i = 0; i < copies; i++) {
+    const totalGridW = cols * cellW + (cols - 1) * gap;
+    const startX = Math.max(marginX, Math.round((A4_W - totalGridW) / 2));
+
+    for (let i = 0; i < actualCopies; i++) {
       const r = Math.floor(i / cols);
       const c = i % cols;
-      const x = pad + c * (cellW + gap);
-      const y = pad + r * (cellH + gap);
-      ctx.drawImage(a4Img, x, y, cellW, cellH);
+      const x = startX + c * (cellW + gap);
+      const y = marginY + r * (cellH + gap);
+      ctx.drawImage(tile, x, y);
       ctx.save();
       ctx.strokeStyle = '#94a3b8';
-      ctx.setLineDash([5, 4]);
-      ctx.lineWidth = 1;
+      ctx.setLineDash([7, 5]);
+      ctx.lineWidth = 1.5;
       ctx.strokeRect(x, y, cellW, cellH);
       ctx.restore();
     }
+
     downloadA4Btn.disabled = false;
-    a4Meta.textContent = `A4 sheet ready with ${copies} copies (${cols}×${rows}).`;
+    if (a4OutputChip) {
+      a4OutputChip.textContent = `${wCm}×${hCm} cm · ${actualCopies} copies · A4`;
+    }
+    a4Meta.textContent = actualCopies < copies
+      ? `Fit ${actualCopies} copies of ${wCm}×${hCm} cm on one A4 page (max for this size).`
+      : `A4 sheet ready: ${actualCopies} exact ${wCm}×${hCm} cm copies with cut guides.`;
   }
 
   bindDropzone(a4Dropzone, a4File, file => {
@@ -816,10 +936,34 @@
     }, msg => { a4Meta.textContent = msg; });
   });
 
-  a4Copies.addEventListener('change', () => { if (a4Img) renderA4(); });
+  if (useStudioForA4Btn) {
+    useStudioForA4Btn.addEventListener('click', () => {
+      if (!studioImg) {
+        a4Meta.textContent = 'Pehle Studio tab mein photo upload karein.';
+        return;
+      }
+      const dataUrl = studioCanvas.toDataURL('image/png');
+      const imported = new Image();
+      imported.onload = () => {
+        a4Img = imported;
+        a4Dropzone.classList.add('has-file');
+        a4DzEmpty.hidden = true;
+        a4DzFilled.hidden = false;
+        a4FileName.textContent = 'From Studio (Processed)';
+        a4FileMeta.textContent = `${imported.width} × ${imported.height} px`;
+        if (a4BgRemoveToggle) { a4BgRemoveToggle.checked = false; syncA4BgState(); }
+        renderA4();
+      };
+      imported.src = dataUrl;
+    });
+  }
+
+  [a4PhotoSize, a4Copies, a4FitMode].forEach(el => {
+    if (el) el.addEventListener('change', () => { if (a4Img) renderA4(); });
+  });
   document.getElementById('generateA4Btn').addEventListener('click', renderA4);
   downloadA4Btn.addEventListener('click', () => {
-    a4Canvas.toBlob(blob => blob && downloadBlob(blob, 'parikshakit-a4-sheet.jpg'), 'image/jpeg', 0.92);
+    a4Canvas.toBlob(blob => blob && downloadBlob(blob, 'parikshakit-a4-sheet.jpg'), 'image/jpeg', 0.94);
   });
 
   // ---- TAB 3: MERGE ----

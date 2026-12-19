@@ -371,7 +371,7 @@
       <div class="section-intro">
         <div>
           <h1>A4 Photo Sheet Maker</h1>
-          <p>Generate print-ready passport photo sheets with subtle cut guides.</p>
+          <p>Exact 3.5×4.5 cm (official passport ratio) print-ready A4 sheets with background colour &amp; cut guides.</p>
         </div>
       </div>
 
@@ -398,35 +398,91 @@
                 <span class="dz-change">Change</span>
               </div>
             </label>
+            <button id="useStudioForA4Btn" class="btn btn-secondary" type="button" style="width:100%;">
+              Use Processed Photo from Studio
+            </button>
           </div>
 
           <div class="control-group">
-            <span class="group-title">Sheet Layout</span>
+            <span class="group-title">Official Photo Size &amp; Copies</span>
+            <div class="grid-2col">
+              <div class="field">
+                <label for="a4PhotoSize">Passport Size (Official)</label>
+                <select id="a4PhotoSize">
+                  <option value="3.5x4.5" selected>3.5 × 4.5 cm (Indian Passport / Exam)</option>
+                  <option value="3.5x3.5">3.5 × 3.5 cm (UPSC Square)</option>
+                  <option value="5.08x5.08">2 × 2 inch (US / Visa)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="a4Copies">Copies per A4 Page</label>
+                <select id="a4Copies">
+                  <option value="6">6 Copies</option>
+                  <option value="8">8 Copies</option>
+                  <option value="12" selected>12 Copies</option>
+                  <option value="16">16 Copies</option>
+                  <option value="20">20 Copies</option>
+                  <option value="25">25 Copies</option>
+                </select>
+              </div>
+            </div>
+
             <div class="field">
-              <label for="a4Copies">Copies per A4 Page</label>
-              <select id="a4Copies">
-                <option value="6">6 Copies (2 × 3 Grid)</option>
-                <option value="8">8 Copies (2 × 4 Grid)</option>
-                <option value="12" selected>12 Copies (3 × 4 Grid)</option>
-                <option value="16">16 Copies (4 × 4 Grid)</option>
+              <label for="a4FitMode">Crop Mode (No Stretch)</label>
+              <select id="a4FitMode">
+                <option value="cover" selected>Auto Crop — Real Ratio (No Stretch)</option>
+                <option value="contain">Fit Full Image (Padding)</option>
               </select>
             </div>
           </div>
 
+          <div class="control-group">
+            <span class="group-title">A4 Background Colour</span>
+            <label class="toggle-row" for="a4BgRemoveToggle">
+              <div class="toggle-copy">
+                <strong>Auto Background Remover</strong>
+                <span>Apply local background colour to all A4 copies</span>
+              </div>
+              <input type="checkbox" id="a4BgRemoveToggle" class="toggle-input" />
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            </label>
+
+            <div class="bg-controls" id="a4BgControls">
+              <div class="bg-swatches" id="a4BgSwatches" role="radiogroup" aria-label="A4 background colour presets">
+                <button type="button" class="swatch active" data-bg="#ffffff"><span class="swatch-dot" style="background:#ffffff;"></span><span>White</span></button>
+                <button type="button" class="swatch" data-bg="#3b82f6"><span class="swatch-dot" style="background:#3b82f6;"></span><span>Blue</span></button>
+                <button type="button" class="swatch" data-bg="#93c5fd"><span class="swatch-dot" style="background:#93c5fd;"></span><span>Sky Blue</span></button>
+                <button type="button" class="swatch" data-bg="#f1f5f9"><span class="swatch-dot" style="background:#f1f5f9;"></span><span>Off-White</span></button>
+                <button type="button" class="swatch" data-bg="#d1d5db"><span class="swatch-dot" style="background:#d1d5db;"></span><span>Grey</span></button>
+                <label class="swatch swatch-custom" title="Custom background colour">
+                  <input type="color" id="a4BgCustomColor" value="#2563eb" class="sr-only" />
+                  <span class="swatch-dot swatch-rainbow" id="a4BgCustomDot"></span><span>Custom</span>
+                </label>
+              </div>
+              <div class="slider-field">
+                <div class="slider-head">
+                  <label for="a4BgTolerance">Removal Sensitivity</label>
+                  <span class="value-badge" id="a4BgTolVal">40</span>
+                </div>
+                <input type="range" id="a4BgTolerance" min="10" max="95" value="40" />
+              </div>
+            </div>
+          </div>
+
           <div class="action-bar">
-            <button id="generateA4Btn" class="btn btn-secondary" type="button">Update Grid</button>
+            <button id="generateA4Btn" class="btn btn-secondary" type="button">Update Sheet</button>
             <button id="downloadA4Btn" class="btn btn-primary btn-grow" type="button" disabled>Download A4 JPG</button>
           </div>
-          <p class="helper-note" id="a4Meta">Upload a photo to build your A4 print sheet.</p>
+          <p class="helper-note" id="a4Meta">Upload a photo or tap "Use Processed Photo from Studio".</p>
         </div>
 
         <div class="card preview-panel">
           <div class="preview-toolbar">
             <span class="preview-label">A4 Print Preview</span>
-            <span class="output-chip">800 × 1131 px · JPEG</span>
+            <span class="output-chip" id="a4OutputChip">210 × 297 mm · 150 DPI</span>
           </div>
           <div class="canvas-stage">
-            <canvas id="a4Canvas" width="800" height="1131"></canvas>
+            <canvas id="a4Canvas" width="1240" height="1754"></canvas>
           </div>
         </div>
       </div>
