@@ -362,6 +362,7 @@
     studioDzFilled.hidden = true;
     presetSelect.value = 'custom';
     updatePresetCard();
+    if (typeof updateTriggerLabel === 'function') updateTriggerLabel();
     outWidth.value = 350;
     outHeight.value = 450;
     qualityRange.value = 85;
@@ -380,6 +381,176 @@
     studioMeta.textContent = 'Upload a photo or signature to begin.';
     downloadStudioBtn.disabled = true;
   });
+
+
+  // ---- Custom Searchable Preset Picker ----
+  const presetTrigger = document.getElementById('presetTrigger');
+  const presetTriggerName = document.getElementById('presetTriggerName');
+  const presetTriggerSub = document.getElementById('presetTriggerSub');
+  const presetModal = document.getElementById('presetModal');
+  const pickerCloseBtn = document.getElementById('pickerCloseBtn');
+  const presetSearch = document.getElementById('presetSearch');
+  const presetChips = document.getElementById('presetChips');
+  const presetList = document.getElementById('presetList');
+
+  const PRESET_META = {
+    ssc_cgl_photo:  { cat: 'SSC', type: 'photo' },
+    ssc_cgl_sign:   { cat: 'SSC', type: 'sign' },
+    ssc_chsl_sign:  { cat: 'SSC', type: 'sign' },
+    ssc_gd_sign:    { cat: 'SSC', type: 'sign' },
+    upsc_photo:     { cat: 'UPSC', type: 'photo' },
+    upsc_sign:      { cat: 'UPSC', type: 'sign' },
+    upsc_nda_photo: { cat: 'UPSC', type: 'photo' },
+    ibps_photo:     { cat: 'Banking', type: 'photo' },
+    ibps_sign:      { cat: 'Banking', type: 'sign' },
+    ibps_lti:       { cat: 'Banking', type: 'thumb' },
+    ibps_decl:      { cat: 'Banking', type: 'decl' },
+    rrb_ntpc_photo: { cat: 'Railway', type: 'photo' },
+    rrb_alp_photo:  { cat: 'Railway', type: 'photo' },
+    rrb_sign:       { cat: 'Railway', type: 'sign' },
+    neet_ug_photo:  { cat: 'NTA', type: 'photo' },
+    neet_ug_sign:   { cat: 'NTA', type: 'sign' },
+    neet_pg_photo:  { cat: 'NTA', type: 'photo' },
+    neet_pg_sign:   { cat: 'NTA', type: 'sign' },
+    cuet_photo:     { cat: 'NTA', type: 'photo' },
+    cuet_sign:      { cat: 'NTA', type: 'sign' },
+    ctet_photo:     { cat: 'NTA', type: 'photo' },
+    ctet_sign:      { cat: 'NTA', type: 'sign' },
+    agniveer_photo: { cat: 'Defence', type: 'photo' },
+    agniveer_sign:  { cat: 'Defence', type: 'sign' },
+    crpf_photo:     { cat: 'Defence', type: 'photo' },
+    crpf_sign:      { cat: 'Defence', type: 'sign' },
+    gds_photo:      { cat: 'Defence', type: 'photo' },
+    gds_sign:       { cat: 'Defence', type: 'sign' },
+    jpsc_photo:     { cat: 'State PSC', type: 'photo' },
+    jpsc_sign:      { cat: 'State PSC', type: 'sign' },
+    bpsc_photo:     { cat: 'State PSC', type: 'photo' },
+    bpsc_sign:      { cat: 'State PSC', type: 'sign' },
+    uppsc_photo:    { cat: 'State PSC', type: 'photo' },
+    uppsc_sign:     { cat: 'State PSC', type: 'sign' },
+    mppsc_photo:    { cat: 'State PSC', type: 'photo' },
+    rpsc_photo:     { cat: 'State PSC', type: 'photo' },
+    rpsc_sign:      { cat: 'State PSC', type: 'sign' },
+    wbcs_photo:     { cat: 'State PSC', type: 'photo' },
+    wbcs_sign:      { cat: 'State PSC', type: 'sign' },
+    passport_photo: { cat: 'PSU', type: 'photo' },
+    psu_photo:      { cat: 'PSU', type: 'photo' },
+    psu_sign:       { cat: 'PSU', type: 'sign' },
+    aibe_photo:     { cat: 'PSU', type: 'photo' },
+    epfo_sign:      { cat: 'PSU', type: 'sign' }
+  };
+
+  let activeCat = 'All';
+
+  function updateTriggerLabel() {
+    const val = presetSelect.value;
+    const p = PRESETS[val];
+    if (!p) {
+      presetTriggerName.textContent = 'Custom Size (Manual)';
+      presetTriggerSub.textContent = 'Tap to search 44 Indian exam presets';
+    } else {
+      presetTriggerName.textContent = p.name;
+      presetTriggerSub.textContent = `${p.w}×${p.h} px · ${p.minKB}–${p.maxKB} KB · JPG`;
+    }
+  }
+
+  function renderPresetList() {
+    const q = (presetSearch.value || '').trim().toLowerCase();
+    const current = presetSelect.value;
+    const items = [];
+
+    if (activeCat === 'All' && (!q || 'custom manual size'.includes(q))) {
+      items.push({
+        key: 'custom',
+        name: 'Custom Size (Manual)',
+        badge: 'CUSTOM',
+        badgeClass: 'custom',
+        specs: 'Enter any width, height & quality manually'
+      });
+    }
+
+    Object.keys(PRESETS).forEach(key => {
+      const p = PRESETS[key];
+      const meta = PRESET_META[key] || { cat: 'Other', type: 'photo' };
+      if (activeCat !== 'All' && meta.cat !== activeCat) return;
+      const hay = `${p.name} ${meta.cat} ${meta.type} ${p.w}x${p.h}`.toLowerCase();
+      if (q && !hay.includes(q)) return;
+      const badgeMap = { photo: 'PHOTO', sign: 'SIGN', thumb: 'THUMB', decl: 'DECL' };
+      items.push({
+        key,
+        name: p.name,
+        badge: badgeMap[meta.type] || 'PHOTO',
+        badgeClass: meta.type || 'photo',
+        specs: `${p.w}×${p.h} px  ·  ${p.minKB}–${p.maxKB} KB  ·  JPG`
+      });
+    });
+
+    if (!items.length) {
+      presetList.innerHTML = '<div class="picker-empty">No matching exam preset found. Try searching "SSC", "NEET", "JPSC", or "sign".</div>';
+      return;
+    }
+
+    presetList.innerHTML = items.map(item => `
+      <button type="button" class="preset-row ${item.key === current ? 'selected' : ''}" data-key="${item.key}">
+        <div class="pr-main">
+          <div class="pr-title-line">
+            <span class="pr-title">${item.name}</span>
+            <span class="pr-badge ${item.badgeClass}">${item.badge}</span>
+          </div>
+          <span class="pr-specs">${item.specs}</span>
+        </div>
+        <span class="pr-check" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+      </button>
+    `).join('');
+
+    presetList.querySelectorAll('.preset-row').forEach(row => {
+      row.addEventListener('click', () => {
+        presetSelect.value = row.dataset.key;
+        presetSelect.dispatchEvent(new Event('change'));
+        updateTriggerLabel();
+        closePicker();
+      });
+    });
+  }
+
+  function openPicker() {
+    presetModal.hidden = false;
+    presetTrigger.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+    renderPresetList();
+    setTimeout(() => presetSearch.focus(), 60);
+  }
+
+  function closePicker() {
+    presetModal.hidden = true;
+    presetTrigger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+
+  if (presetTrigger) presetTrigger.addEventListener('click', openPicker);
+  if (pickerCloseBtn) pickerCloseBtn.addEventListener('click', closePicker);
+  if (presetModal) {
+    presetModal.addEventListener('click', e => {
+      if (e.target === presetModal) closePicker();
+    });
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && presetModal && !presetModal.hidden) closePicker();
+  });
+  if (presetSearch) presetSearch.addEventListener('input', renderPresetList);
+  if (presetChips) {
+    presetChips.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        presetChips.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeCat = chip.dataset.cat;
+        renderPresetList();
+      });
+    });
+  }
+  updateTriggerLabel();
 
   // ---- TAB 2: A4 SHEET ----
   const a4Dropzone = document.getElementById('a4Dropzone');

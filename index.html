@@ -151,70 +151,15 @@
             <span class="group-title">Dimensions &amp; Format</span>
             <div class="grid-2col">
               <div class="field">
-                <label for="presetSelect">Exam Preset</label>
-                <select id="presetSelect">
-                  <option value="custom">Custom Size (Manual)</option>
-                  <optgroup label="SSC Exams">
-                    <option value="ssc_cgl_photo">SSC CGL / CHSL / GD Photo (275×354 · 20–50 KB)</option>
-                    <option value="ssc_cgl_sign">SSC CGL / Steno / Sel. Post Sign (236×79 · 10–20 KB)</option>
-                    <option value="ssc_chsl_sign">SSC CHSL / MTS / CPO Sign (140×60 · 10–20 KB)</option>
-                    <option value="ssc_gd_sign">SSC GD Constable Sign (240×80 · 10–20 KB)</option>
-                  </optgroup>
-                  <optgroup label="UPSC Exams">
-                    <option value="upsc_photo">UPSC CSE / IAS / IPS Photo (400×400 · 20–200 KB)</option>
-                    <option value="upsc_sign">UPSC CSE / NDA / CAPF Sign (400×400 · 20–100 KB)</option>
-                    <option value="upsc_nda_photo">UPSC NDA / CAPF Photo (350×350 · 20–200 KB)</option>
-                  </optgroup>
-                  <optgroup label="Banking (IBPS / SBI)">
-                    <option value="ibps_photo">IBPS / SBI PO &amp; Clerk Photo (200×230 · 20–50 KB)</option>
-                    <option value="ibps_sign">IBPS / SBI PO &amp; Clerk Sign (140×60 · 10–20 KB)</option>
-                    <option value="ibps_lti">IBPS / SBI Left Thumb Impression (240×240 · 20–50 KB)</option>
-                    <option value="ibps_decl">IBPS Handwritten Declaration (800×400 · 50–100 KB)</option>
-                  </optgroup>
-                  <optgroup label="Railway (RRB)">
-                    <option value="rrb_ntpc_photo">RRB NTPC / Group D Photo (350×450 · 30–70 KB)</option>
-                    <option value="rrb_alp_photo">RRB ALP Photo (275×354 · 30–70 KB)</option>
-                    <option value="rrb_sign">RRB NTPC / Group D / ALP Sign (140×60 · 30–49 KB)</option>
-                  </optgroup>
-                  <optgroup label="Entrance &amp; Teaching (NTA / CBSE)">
-                    <option value="neet_ug_photo">NEET UG / JEE Main Photo (275×354 · 10–200 KB)</option>
-                    <option value="neet_ug_sign">NEET UG / JEE Main Sign (275×118 · 10–100 KB)</option>
-                    <option value="neet_pg_photo">NEET PG Photo (350×450 · 10–80 KB)</option>
-                    <option value="neet_pg_sign">NEET PG Sign (350×150 · 10–80 KB)</option>
-                    <option value="cuet_photo">CUET UG / UGC NET Photo (350×450 · 10–200 KB)</option>
-                    <option value="cuet_sign">CUET UG / UGC NET Sign (350×150 · 10–50 KB)</option>
-                    <option value="ctet_photo">CTET Photo (350×450 · 10–100 KB)</option>
-                    <option value="ctet_sign">CTET Sign (350×150 · 3–30 KB)</option>
-                  </optgroup>
-                  <optgroup label="Defence, Police &amp; Postal">
-                    <option value="agniveer_photo">Army / Navy Agniveer Photo (350×450 · 10–50 KB)</option>
-                    <option value="agniveer_sign">Army / Navy Agniveer Sign (350×150 · 10–20 KB)</option>
-                    <option value="crpf_photo">CRPF / Police Photo (350×450 · 50–100 KB)</option>
-                    <option value="crpf_sign">CRPF / Police Sign (350×150 · 20–50 KB)</option>
-                    <option value="gds_photo">India Post GDS Photo (320×400 · 30–100 KB)</option>
-                    <option value="gds_sign">India Post GDS Sign (300×120 · 20–100 KB)</option>
-                  </optgroup>
-                  <optgroup label="State PSC Exams">
-                    <option value="jpsc_photo">JPSC Jharkhand Photo (275×354 · 20–50 KB)</option>
-                    <option value="jpsc_sign">JPSC Jharkhand Sign (275×118 · 10–20 KB)</option>
-                    <option value="bpsc_photo">BPSC Bihar Photo (250×250 · 20–50 KB)</option>
-                    <option value="bpsc_sign">BPSC Bihar Sign (220×100 · 10–20 KB)</option>
-                    <option value="uppsc_photo">UPPSC Photo (394×472 · 20–50 KB)</option>
-                    <option value="uppsc_sign">UPPSC Sign (472×236 · 10–30 KB)</option>
-                    <option value="mppsc_photo">MPPSC Photo (275×354 · 25–200 KB)</option>
-                    <option value="rpsc_photo">RPSC Rajasthan Photo (350×450 · 50–100 KB)</option>
-                    <option value="rpsc_sign">RPSC Rajasthan Sign (280×80 · 20–50 KB)</option>
-                    <option value="wbcs_photo">WBPSC / WBCS Photo (138×177 · 20–100 KB)</option>
-                    <option value="wbcs_sign">WBPSC / WBCS Sign (138×59 · 10–20 KB)</option>
-                  </optgroup>
-                  <optgroup label="General / ID &amp; PSU">
-                    <option value="passport_photo">Indian Passport Photo (413×531 · 50–100 KB)</option>
-                    <option value="psu_photo">IOCL / AAI / FCI Photo (200×230 · 20–50 KB)</option>
-                    <option value="psu_sign">IOCL / AAI / FCI Sign (140×60 · 10–20 KB)</option>
-                    <option value="aibe_photo">AIBE Bar Exam Photo (350×450 · 10–50 KB)</option>
-                    <option value="epfo_sign">EPFO SSA Sign (350×150 · 4–30 KB)</option>
-                  </optgroup>
-                </select>
+                <label>Exam Preset</label>
+                <button type="button" class="preset-trigger" id="presetTrigger" aria-haspopup="dialog" aria-expanded="false">
+                  <div class="pt-left">
+                    <span class="pt-name" id="presetTriggerName">Custom Size (Manual)</span>
+                    <span class="pt-sub" id="presetTriggerSub">Tap to search 44 Indian exam presets</span>
+                  </div>
+                  <svg class="pt-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <input type="hidden" id="presetSelect" value="custom" />
               </div>
               <div class="field">
                 <label for="formatSelect">File Format</label>
@@ -535,6 +480,42 @@
       <span>100% client-side processing · Privacy-first</span>
     </div>
   </footer>
+
+
+  <!-- CUSTOM EXAM PRESET PICKER (Bottom Sheet on Mobile / Modal on Desktop) -->
+  <div class="picker-backdrop" id="presetModal" hidden role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+    <div class="picker-sheet">
+      <div class="picker-handle" aria-hidden="true"></div>
+      <div class="picker-header">
+        <div>
+          <h2 id="pickerTitle">Select Exam Preset</h2>
+          <p class="picker-sub">44 presets for SSC, UPSC, Banking, Railway, NTA, State PSC &amp; more</p>
+        </div>
+        <button type="button" class="picker-close" id="pickerCloseBtn" aria-label="Close preset picker">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="picker-search-wrap">
+        <svg class="picker-search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="presetSearch" class="picker-search" placeholder="Search exam (e.g. SSC, NEET, JPSC, sign)..." autocomplete="off" />
+      </div>
+
+      <div class="picker-chips" id="presetChips" role="tablist" aria-label="Filter by exam category">
+        <button type="button" class="chip active" data-cat="All">All</button>
+        <button type="button" class="chip" data-cat="SSC">SSC</button>
+        <button type="button" class="chip" data-cat="UPSC">UPSC</button>
+        <button type="button" class="chip" data-cat="Banking">Banking</button>
+        <button type="button" class="chip" data-cat="Railway">Railway</button>
+        <button type="button" class="chip" data-cat="NTA">NTA / Teaching</button>
+        <button type="button" class="chip" data-cat="Defence">Defence / Postal</button>
+        <button type="button" class="chip" data-cat="State PSC">State PSC</button>
+        <button type="button" class="chip" data-cat="PSU">Passport / PSU</button>
+      </div>
+
+      <div class="picker-list" id="presetList"></div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>
