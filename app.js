@@ -687,6 +687,338 @@
     mergeCanvas.toBlob(blob => blob && downloadBlob(blob, 'parikshakit-merged.jpg'), 'image/jpeg', 0.92);
   });
 
+
+  // ---- TAB: OMR SHEET GENERATOR ----
+  const OMR_TEMPLATES = [
+    // Boards (CBSE / JAC)
+    { id: 'jac_10', name: 'JAC Jharkhand Class 10 (Matric) OMR', badge: 'JAC 10TH', cat: 'Boards (CBSE / JAC)', q: 30, opt: 4, roll: 5, rollCode: true, regNo: true, stream: false, theme: 'emerald', fields: ['Student Name', "Father's Name", 'School Name', 'Subject & Code', 'Date of Exam', 'Centre Code'] },
+    { id: 'jac_11', name: 'JAC Jharkhand Class 11 (Inter) OMR', badge: 'JAC 11TH', cat: 'Boards (CBSE / JAC)', q: 40, opt: 4, roll: 5, rollCode: true, regNo: true, stream: true, theme: 'emerald', fields: ['Student Name', "Father's Name", 'College / School Name', 'Subject & Code', 'Date of Exam', 'Centre Code'] },
+    { id: 'jac_12', name: 'JAC Jharkhand Class 12 (Inter) OMR', badge: 'JAC 12TH', cat: 'Boards (CBSE / JAC)', q: 30, opt: 4, roll: 5, rollCode: true, regNo: true, stream: true, theme: 'emerald', fields: ['Student Name', "Father's Name", 'College / School Name', 'Subject & Code', 'Date of Exam', 'Centre Code'] },
+    { id: 'cbse_10', name: 'CBSE Class 10 Board (MCQ / Term OMR)', badge: 'CBSE 10TH', cat: 'Boards (CBSE / JAC)', q: 20, opt: 4, roll: 8, rollCode: false, regNo: false, stream: false, theme: 'amber', fields: ['Candidate Name', "Father's Name", 'School Name & Code', 'Subject & Code', 'Date of Exam', 'Centre Number'] },
+    { id: 'cbse_12', name: 'CBSE Class 12 Board (MCQ / Term OMR)', badge: 'CBSE 12TH', cat: 'Boards (CBSE / JAC)', q: 20, opt: 4, roll: 8, rollCode: false, regNo: false, stream: false, theme: 'amber', fields: ['Candidate Name', "Father's Name", 'School Name & Code', 'Subject & Code', 'Date of Exam', 'Centre Number'] },
+
+    // Medical / Engg
+    { id: 'neet_ug', name: 'NEET UG (NTA 200 Q / 180 Q)', badge: 'NEET UG', cat: 'Medical / Engg', q: 180, opt: 4, roll: 10, theme: 'pink', fields: ['Candidate Name', "Father's Name", "Mother's Name", 'Test Booklet Code', 'Centre Name', 'Date of Exam'], sections: [{ label: 'PHYSICS', end: 45 }, { label: 'CHEMISTRY', end: 90 }, { label: 'BOTANY', end: 135 }, { label: 'ZOOLOGY', end: 180 }] },
+    { id: 'jee_main', name: 'JEE Main Paper (75 Q Practice)', badge: 'JEE MAIN', cat: 'Medical / Engg', q: 75, opt: 4, roll: 8, theme: 'blue', fields: ['Candidate Name', "Father's Name", 'Application No.', 'Test Code', 'Shift', 'Date'], sections: [{ label: 'PHYSICS', end: 25 }, { label: 'CHEMISTRY', end: 50 }, { label: 'MATHEMATICS', end: 75 }] },
+    { id: 'cuet_ug', name: 'CUET UG Official Pattern (50 Q)', badge: 'CUET UG', cat: 'Medical / Engg', q: 50, opt: 4, roll: 10, theme: 'pink', fields: ['Candidate Name', "Father's Name", 'Subject Code', 'Set Code', 'Centre Code', 'Date'] },
+    { id: 'polytechnic', name: 'JCECEB / Polytechnic Entrance (150 Q)', badge: 'POLYTECHNIC', cat: 'Medical / Engg', q: 150, opt: 4, roll: 8, theme: 'blue', fields: ['Candidate Name', "Father's Name", 'Centre Code', 'Question Booklet No.', 'Date'] },
+
+    // UPSC / SSC
+    { id: 'upsc_gs', name: 'UPSC CSE Prelims GS Paper-I (100 Q)', badge: 'UPSC CSE', cat: 'UPSC / SSC', q: 100, opt: 4, roll: 7, theme: 'blue', fields: ['Candidate Name', 'Subject Code', 'Test Booklet Series', 'Centre', 'Date'] },
+    { id: 'upsc_csat', name: 'UPSC CSAT Paper-II (80 Q)', badge: 'UPSC CSAT', cat: 'UPSC / SSC', q: 80, opt: 4, roll: 7, theme: 'blue', fields: ['Candidate Name', 'Subject Code', 'Test Booklet Series', 'Centre', 'Date'] },
+    { id: 'upsc_nda', name: 'UPSC NDA / CDS Official (120 Q)', badge: 'NDA / CDS', cat: 'UPSC / SSC', q: 120, opt: 4, roll: 7, theme: 'black', fields: ['Candidate Name', 'Subject Code', 'Booklet Series', 'Centre', 'Date'] },
+    { id: 'ssc_100', name: 'SSC CGL / CHSL / MTS Practice (100 Q)', badge: 'SSC 100Q', cat: 'UPSC / SSC', q: 100, opt: 4, roll: 10, theme: 'blue', fields: ['Candidate Name', "Father's Name", 'Exam Name', 'Batch / Shift', 'Date'] },
+    { id: 'ssc_gd', name: 'SSC GD Constable Mock (80 Q)', badge: 'SSC GD', cat: 'UPSC / SSC', q: 80, opt: 4, roll: 10, theme: 'black', fields: ['Candidate Name', "Father's Name", 'Category', 'Test Set', 'Date'] },
+
+    // Banking / Railway
+    { id: 'ibps_po', name: 'IBPS / SBI PO Prelims (100 Q · A–E)', badge: 'IBPS / SBI', cat: 'Banking / Railway', q: 100, opt: 5, roll: 10, theme: 'emerald', fields: ['Candidate Name', 'Registration No.', 'Batch / Shift', 'Centre Code', 'Date'] },
+    { id: 'rrb_ntpc', name: 'RRB NTPC / Group D Practice (100 Q)', badge: 'RRB NTPC', cat: 'Banking / Railway', q: 100, opt: 4, roll: 10, theme: 'blue', fields: ['Candidate Name', "Father's Name", 'Zone / Board', 'Shift', 'Date'] },
+    { id: 'rrb_alp', name: 'RRB ALP Stage-I Mock (75 Q)', badge: 'RRB ALP', cat: 'Banking / Railway', q: 75, opt: 4, roll: 10, theme: 'blue', fields: ['Candidate Name', 'Trade / Post', 'Zone', 'Set Code', 'Date'] },
+
+    // State PSC
+    { id: 'jpsc_pt', name: 'JPSC Jharkhand Prelims (100 Q)', badge: 'JPSC PT', cat: 'State PSC', q: 100, opt: 4, roll: 8, theme: 'emerald', fields: ['Candidate Name', "Father's Name", 'Paper (I / II)', 'Booklet Series', 'Date'] },
+    { id: 'jh_police', name: 'Jharkhand Police Constable (100 Q)', badge: 'JH POLICE', cat: 'State PSC', q: 100, opt: 4, roll: 8, theme: 'emerald', fields: ['Candidate Name', "Father's Name", 'District', 'Booklet Series', 'Date'] },
+    { id: 'jssc_cgl', name: 'JSSC CGL Paper Practice (150 Q)', badge: 'JSSC CGL', cat: 'State PSC', q: 150, opt: 4, roll: 8, theme: 'emerald', fields: ['Candidate Name', "Father's Name", 'Paper No.', 'Centre Code', 'Date'] },
+    { id: 'bpsc_5', name: 'BPSC Bihar Prelims (150 Q · A–E)', badge: 'BPSC 5-OPT', cat: 'State PSC', q: 150, opt: 5, roll: 6, theme: 'emerald', fields: ['Candidate Name', 'Roll No.', 'Centre Code', 'Booklet Series', 'Date'] },
+    { id: 'uppsc_150', name: 'UPPSC PCS Prelims (150 Q)', badge: 'UPPSC', cat: 'State PSC', q: 150, opt: 4, roll: 8, theme: 'blue', fields: ['Candidate Name', 'District Code', 'Centre Code', 'Booklet Series', 'Date'] },
+    { id: 'rpsc_5', name: 'RPSC Rajasthan (150 Q · A–E)', badge: 'RPSC 5-OPT', cat: 'State PSC', q: 150, opt: 5, roll: 7, theme: 'emerald', fields: ['Candidate Name', "Father's Name", 'Paper Code', 'Booklet Series', 'Date'] },
+    { id: 'wbcs_200', name: 'WBPSC / WBCS Prelims (200 Q)', badge: 'WBCS', cat: 'State PSC', q: 200, opt: 4, roll: 7, theme: 'black', fields: ['Candidate Name', 'Booklet Series', 'Centre', 'Date'] },
+
+    // School / Olympiad
+    { id: 'school_20', name: 'Quick Class Quiz / Test (20 Q)', badge: 'QUIZ 20Q', cat: 'School / Olympiad', q: 20, opt: 4, roll: 5, theme: 'amber', fields: ['Student Name', 'Class / Section', 'Subject', 'Date'] },
+    { id: 'school_50', name: 'School Unit / Half-Yearly (50 Q)', badge: 'SCHOOL 50Q', cat: 'School / Olympiad', q: 50, opt: 4, roll: 6, theme: 'amber', fields: ['Student Name', 'Class / Section', 'Subject', 'Date'] },
+    { id: 'olympiad_50', name: 'SOF / IMO / NSO Olympiad (50 Q)', badge: 'OLYMPIAD', cat: 'School / Olympiad', q: 50, opt: 4, roll: 8, theme: 'amber', fields: ['Student Name', 'School Name', 'Class', 'Section', 'Date'] },
+    { id: 'ctet_150', name: 'CTET / TET Paper (150 Q)', badge: 'CTET / TET', cat: 'School / Olympiad', q: 150, opt: 4, roll: 8, theme: 'pink', fields: ['Candidate Name', "Father's Name", 'Language I/II', 'Booklet Code', 'Date'] }
+  ];
+
+  const omrLayout = document.getElementById('omrLayout');
+  if (omrLayout) {
+    let activeOmrTpl = OMR_TEMPLATES[0]; // JAC 10th default
+    let omrActiveCat = 'All';
+
+    const omrSheet = document.getElementById('omrSheet');
+    const omrTimingTrack = document.getElementById('omrTimingTrack');
+    const omrBarcode = document.getElementById('omrBarcode');
+    const omrFieldsGrid = document.getElementById('omrFieldsGrid');
+    const omrTopGrids = document.getElementById('omrTopGrids');
+    const omrAnswersWrap = document.getElementById('omrAnswersWrap');
+    const omrStatsChip = document.getElementById('omrStatsChip');
+
+    const omrTplTrigger = document.getElementById('omrTemplateTrigger');
+    const omrTplName = document.getElementById('omrTplName');
+    const omrTplSub = document.getElementById('omrTplSub');
+    const omrTplModal = document.getElementById('omrTplModal');
+    const omrTplCloseBtn = document.getElementById('omrTplCloseBtn');
+    const omrTplSearch = document.getElementById('omrTplSearch');
+    const omrTplChips = document.getElementById('omrTplChips');
+    const omrTplList = document.getElementById('omrTplList');
+
+    const omrQCount = document.getElementById('omrQCount');
+    const omrOptions = document.getElementById('omrOptions');
+    const omrRollDigits = document.getElementById('omrRollDigits');
+    const omrTheme = document.getElementById('omrTheme');
+    const omrShowInstructions = document.getElementById('omrShowInstructions');
+    const omrShowWatermark = document.getElementById('omrShowWatermark');
+
+    // Mobile edit / preview switch
+    const omrViewEditBtn = document.getElementById('omrViewEditBtn');
+    const omrViewPreviewBtn = document.getElementById('omrViewPreviewBtn');
+    omrLayout.classList.add('mode-edit');
+    omrViewEditBtn.addEventListener('click', () => {
+      omrLayout.classList.add('mode-edit');
+      omrLayout.classList.remove('mode-preview');
+      omrViewEditBtn.classList.add('active');
+      omrViewPreviewBtn.classList.remove('active');
+    });
+    omrViewPreviewBtn.addEventListener('click', () => {
+      omrLayout.classList.remove('mode-edit');
+      omrLayout.classList.add('mode-preview');
+      omrViewPreviewBtn.classList.add('active');
+      omrViewEditBtn.classList.remove('active');
+    });
+
+    // Generate clean optical timing track & SVG barcode once
+    function renderTimingTrack(qCount) {
+      const bars = Math.max(18, Math.min(44, Math.round(18 + qCount / 8)));
+      omrTimingTrack.innerHTML = '<span></span>'.repeat(bars);
+    }
+
+    function renderBarcode(seed) {
+      let x = 2;
+      let rects = '';
+      let h = 2166136261;
+      for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+      while (x < 116) {
+        h = Math.imul(h ^ (x + 17), 16777619);
+        const w = (Math.abs(h) % 3) + 1;
+        rects += `<rect x="${x}" y="0" width="${w}" height="26" fill="#111827"/>`;
+        x += w + ((Math.abs(h >> 4) % 2) + 1.5);
+      }
+      omrBarcode.innerHTML = rects;
+    }
+
+    function buildDigitMatrix(title, digits) {
+      let cols = '';
+      for (let d = 0; d < digits; d++) {
+        let bubs = '';
+        for (let n = 0; n <= 9; n++) bubs += `<span class="omr-bubble">${n}</span>`;
+        cols += `<div class="omr-digit-col"><div class="omr-digit-write"></div>${bubs}</div>`;
+      }
+      return `<div class="omr-grid-box"><div class="omr-grid-title">${title}</div><div class="omr-digit-matrix">${cols}</div></div>`;
+    }
+
+    function updateOmrBranding() {
+      const name = document.getElementById('omrInstName').value.trim() || 'Institute Name';
+      const tag = document.getElementById('omrInstTag').value.trim();
+      const addr = document.getElementById('omrInstAddr').value.trim();
+      const phone = document.getElementById('omrInstPhone').value.trim();
+      const email = document.getElementById('omrInstEmail').value.trim();
+      document.getElementById('omrSheetInstName').textContent = name;
+      document.getElementById('omrSheetInstTag').textContent = tag;
+      document.getElementById('omrSheetInstTag').hidden = !tag;
+      const contactParts = [addr, phone ? 'Ph: ' + phone : '', email].filter(Boolean);
+      const contactEl = document.getElementById('omrSheetInstContact');
+      contactEl.textContent = contactParts.join('  ·  ');
+      contactEl.hidden = contactParts.length === 0;
+    }
+
+    function renderOmrSheet() {
+      const qCount = Math.min(200, Math.max(5, parseInt(omrQCount.value, 10) || 30));
+      const opts = parseInt(omrOptions.value, 10) === 5 ? 5 : 4;
+      const rollDigits = Math.min(10, Math.max(4, parseInt(omrRollDigits.value, 10) || 8));
+      const theme = omrTheme.value || 'emerald';
+      const letters = opts === 5 ? ['A', 'B', 'C', 'D', 'E'] : ['A', 'B', 'C', 'D'];
+
+      omrSheet.className = 'omr-sheet theme-' + theme;
+      document.getElementById('omrSheetExamBadge').textContent = activeOmrTpl.badge;
+      document.getElementById('omrInstructionsBox').hidden = !omrShowInstructions.checked;
+      document.getElementById('omrFooterNote').hidden = !omrShowWatermark.checked;
+      omrStatsChip.textContent = `${qCount} Q · A–${letters[letters.length - 1]} · ${theme.charAt(0).toUpperCase() + theme.slice(1)}`;
+      omrTplName.textContent = activeOmrTpl.name;
+      omrTplSub.textContent = `${activeOmrTpl.cat} · ${qCount} Q · A–${letters[letters.length - 1]}`;
+
+      renderTimingTrack(qCount);
+      renderBarcode(activeOmrTpl.id + '-' + qCount);
+      document.getElementById('omrSerialNo').textContent = `PK-${activeOmrTpl.badge.replace(/\s+/g, '')}-${qCount}`;
+
+      // Candidate Fields
+      const fields = activeOmrTpl.fields || ['Candidate Name', "Father's Name", 'Subject / Code', 'Date'];
+      omrFieldsGrid.innerHTML = fields.map((lbl, i) => `
+        <div class="omr-field-box ${i === 0 ? 'span-2' : ''}">
+          <div class="omr-field-lbl">${lbl}</div>
+          <div class="omr-field-line"></div>
+        </div>
+      `).join('');
+
+      // Top Bubble Grids (Roll Code + Roll No. + Booklet Set / Stream)
+      let gridsHtml = '';
+      if (activeOmrTpl.rollCode) gridsHtml += buildDigitMatrix('Roll Code', 5);
+      gridsHtml += buildDigitMatrix('Roll Number', rollDigits);
+      if (activeOmrTpl.regNo) {
+        gridsHtml += `<div class="omr-grid-box" style="flex:1;min-width:110px;">
+          <div class="omr-grid-title">Reg. No. &amp; Stream</div>
+          <div class="omr-field-box" style="margin-bottom:6px;"><div class="omr-field-lbl">Registration No.</div><div class="omr-field-line"></div></div>
+          ${activeOmrTpl.stream ? `
+          <div class="omr-set-row"><span>ARTS</span><span class="omr-bubble"></span></div>
+          <div class="omr-set-row"><span>SCI</span><span class="omr-bubble"></span></div>
+          <div class="omr-set-row"><span>COM</span><span class="omr-bubble"></span></div>` : `
+          <div class="omr-set-row"><span>SET A</span><span class="omr-bubble">A</span></div>
+          <div class="omr-set-row"><span>SET B</span><span class="omr-bubble">B</span></div>
+          <div class="omr-set-row"><span>SET C</span><span class="omr-bubble">C</span></div>`}
+        </div>`;
+      } else {
+        gridsHtml += `<div class="omr-grid-box" style="min-width:96px;">
+          <div class="omr-grid-title">Booklet Series</div>
+          ${['A', 'B', 'C', 'D'].map(s => `<div class="omr-set-row"><span>SET ${s}</span><span class="omr-bubble">${s}</span></div>`).join('')}
+        </div>`;
+      }
+      omrTopGrids.innerHTML = gridsHtml;
+
+      // Answer Columns
+      const cols = qCount <= 24 ? 3 : qCount >= 120 ? 5 : 4;
+      const perCol = Math.ceil(qCount / cols);
+      let html = `<div class="omr-q-cols cols-${cols}">`;
+      for (let c = 0; c < cols; c++) {
+        const start = c * perCol + 1;
+        const end = Math.min(qCount, (c + 1) * perCol);
+        if (start > qCount) break;
+        html += '<div class="omr-q-col">';
+        for (let q = start; q <= end; q++) {
+          const bubs = letters.map(l => `<span class="omr-bubble" data-q="${q}">${l}</span>`).join('');
+          html += `<div class="omr-q-row"><span class="omr-q-num">${String(q).padStart(2, '0')}</span><div class="omr-q-bubbles">${bubs}</div></div>`;
+        }
+        html += '</div>';
+      }
+      html += '</div>';
+      omrAnswersWrap.innerHTML = html;
+      updateOmrBranding();
+    }
+
+    // Interactive bubble click toggling
+    omrSheet.addEventListener('click', e => {
+      const b = e.target.closest('.omr-bubble');
+      if (!b) return;
+      b.classList.toggle('filled');
+    });
+
+    // Logo upload & remove
+    const omrLogoInput = document.getElementById('omrLogoInput');
+    const omrSheetLogo = document.getElementById('omrSheetLogo');
+    const omrLogoRemoveBtn = document.getElementById('omrLogoRemoveBtn');
+    omrLogoInput.addEventListener('change', () => {
+      const file = omrLogoInput.files && omrLogoInput.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        omrSheetLogo.src = reader.result;
+        omrSheetLogo.hidden = false;
+        document.getElementById('omrLogoEmpty').hidden = true;
+        document.getElementById('omrLogoFilled').hidden = false;
+        document.getElementById('omrLogoName').textContent = file.name;
+      };
+      reader.readAsDataURL(file);
+    });
+    omrLogoRemoveBtn.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      omrLogoInput.value = '';
+      omrSheetLogo.src = '';
+      omrSheetLogo.hidden = true;
+      document.getElementById('omrLogoEmpty').hidden = false;
+      document.getElementById('omrLogoFilled').hidden = true;
+    });
+
+    ['omrInstName', 'omrInstTag', 'omrInstAddr', 'omrInstPhone', 'omrInstEmail'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateOmrBranding);
+    });
+    [omrQCount, omrOptions, omrRollDigits, omrTheme, omrShowInstructions, omrShowWatermark].forEach(el => {
+      el.addEventListener('input', renderOmrSheet);
+      el.addEventListener('change', renderOmrSheet);
+    });
+
+    document.getElementById('omrClearBubblesBtn').addEventListener('click', () => {
+      omrSheet.querySelectorAll('.omr-bubble.filled').forEach(b => b.classList.remove('filled'));
+    });
+    document.getElementById('omrPrintBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    // Template Picker Modal
+    function renderOmrTplList() {
+      const q = (omrTplSearch.value || '').trim().toLowerCase();
+      const filtered = OMR_TEMPLATES.filter(t => {
+        if (omrActiveCat !== 'All' && t.cat !== omrActiveCat) return false;
+        if (q && !`${t.name} ${t.badge} ${t.cat}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (!filtered.length) {
+        omrTplList.innerHTML = '<div class="picker-empty">No matching OMR template found.</div>';
+        return;
+      }
+      omrTplList.innerHTML = filtered.map(t => `
+        <button type="button" class="preset-row ${t.id === activeOmrTpl.id ? 'selected' : ''}" data-tpl="${t.id}">
+          <div class="pr-main">
+            <div class="pr-title-line">
+              <span class="pr-title">${t.name}</span>
+              <span class="pr-badge photo">${t.badge}</span>
+            </div>
+            <span class="pr-specs">${t.cat}  ·  ${t.q} Q  ·  A–${t.opt === 5 ? 'E' : 'D'}</span>
+          </div>
+          <span class="pr-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+        </button>
+      `).join('');
+      omrTplList.querySelectorAll('.preset-row').forEach(row => {
+        row.addEventListener('click', () => {
+          const found = OMR_TEMPLATES.find(x => x.id === row.dataset.tpl);
+          if (!found) return;
+          activeOmrTpl = found;
+          omrQCount.value = found.q;
+          omrOptions.value = String(found.opt);
+          omrRollDigits.value = String(found.roll);
+          omrTheme.value = found.theme;
+          renderOmrSheet();
+          omrTplModal.hidden = true;
+          omrTplTrigger.setAttribute('aria-expanded', 'false');
+          document.body.style.overflow = '';
+        });
+      });
+    }
+
+    omrTplTrigger.addEventListener('click', () => {
+      omrTplModal.hidden = false;
+      omrTplTrigger.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+      renderOmrTplList();
+      setTimeout(() => omrTplSearch.focus(), 60);
+    });
+    omrTplCloseBtn.addEventListener('click', () => {
+      omrTplModal.hidden = true;
+      omrTplTrigger.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    });
+    omrTplModal.addEventListener('click', e => {
+      if (e.target === omrTplModal) {
+        omrTplModal.hidden = true;
+        omrTplTrigger.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+      }
+    });
+    omrTplSearch.addEventListener('input', renderOmrTplList);
+    omrTplChips.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        omrTplChips.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        omrActiveCat = chip.dataset.cat;
+        renderOmrTplList();
+      });
+    });
+
+    // Initial render
+    renderOmrSheet();
+  }
+
   // ---- TAB 4: AGE CALC ----
   const cutoffInput = document.getElementById('cutoffInput');
   cutoffInput.value = new Date().toISOString().split('T')[0];

@@ -86,6 +86,10 @@
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
           <span>Merge</span>
         </button>
+        <button class="nav-btn" data-tab="omr" role="tab" aria-selected="false" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="9" cy="8" r="1.2"/><circle cx="15" cy="8" r="1.2"/><circle cx="9" cy="12.5" r="1.2"/><circle cx="15" cy="12.5" r="1.2"/><circle cx="9" cy="17" r="1.2"/><circle cx="15" cy="17" r="1.2"/></svg>
+          <span>OMR Sheet</span>
+        </button>
         <button class="nav-btn" data-tab="age" role="tab" aria-selected="false" type="button">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           <span>Age Calc</span>
@@ -420,6 +424,229 @@
       </div>
     </section>
 
+    <!-- PANEL: OMR SHEET GENERATOR -->
+    <section id="panel-omr" class="panel" role="tabpanel">
+      <div class="section-intro">
+        <div>
+          <h1>Official OMR Sheet Generator</h1>
+          <p>Coaching, schools &amp; colleges के लिए printable A4 OMR answer sheets — CBSE, JAC 10th/11th/12th, NEET, JEE, UPSC, SSC, Banking, Railway &amp; State PSC.</p>
+        </div>
+        <div class="privacy-chip">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>A4 Print / PDF Ready</span>
+        </div>
+      </div>
+
+      <!-- Mobile Edit / Preview Switch -->
+      <div class="omr-mobile-switch" role="tablist" aria-label="OMR View">
+        <button type="button" class="omr-sw-btn active" id="omrViewEditBtn">Edit Details</button>
+        <button type="button" class="omr-sw-btn" id="omrViewPreviewBtn">Live A4 Preview</button>
+      </div>
+
+      <div class="omr-layout" id="omrLayout">
+        <!-- Left Inspector -->
+        <div class="card inspector omr-inspector">
+          <!-- Template Picker Trigger -->
+          <div class="control-group">
+            <span class="group-title">Official Exam Template</span>
+            <button type="button" class="preset-trigger" id="omrTemplateTrigger" aria-haspopup="dialog" aria-expanded="false">
+              <div class="pt-left">
+                <span class="pt-name" id="omrTplName">JAC Jharkhand Class 10 (Matric) OMR</span>
+                <span class="pt-sub" id="omrTplSub">Boards (CBSE / JAC) · 30 Q · A–D</span>
+              </div>
+              <svg class="pt-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          </div>
+
+          <!-- Institute Branding -->
+          <div class="control-group">
+            <span class="group-title">Institute / School Branding</span>
+            <label class="dropzone compact" for="omrLogoInput" id="omrLogoDropzone">
+              <input type="file" id="omrLogoInput" accept="image/*" class="sr-only" />
+              <div class="dz-empty" id="omrLogoEmpty">
+                <div class="dz-icon">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                </div>
+                <div class="dz-text">
+                  <strong>Upload Coaching / School Logo</strong>
+                  <span>Optional · Appears top-left of OMR sheet</span>
+                </div>
+              </div>
+              <div class="dz-filled" id="omrLogoFilled" hidden>
+                <div class="dz-file-info">
+                  <span class="dz-file-name" id="omrLogoName">logo.png</span>
+                  <span class="dz-file-meta">Logo active</span>
+                </div>
+                <button type="button" class="dz-change" id="omrLogoRemoveBtn">Remove</button>
+              </div>
+            </label>
+
+            <div class="field">
+              <label for="omrInstName">Institute / College / School Name</label>
+              <input type="text" id="omrInstName" placeholder="e.g. Sankalp Academy Hazaribagh" value="ParikshaKit Model Test Centre" />
+            </div>
+
+            <div class="field">
+              <label for="omrInstTag">Tagline / Exam Title</label>
+              <input type="text" id="omrInstTag" placeholder="e.g. Weekly Mock Test Series 2026" value="Official Practice OMR Answer Sheet" />
+            </div>
+
+            <div class="field">
+              <label for="omrInstAddr">Full Address</label>
+              <input type="text" id="omrInstAddr" placeholder="e.g. Main Road, Hazaribagh, Jharkhand" value="Main Road, Jharkhand" />
+            </div>
+
+            <div class="grid-2col">
+              <div class="field">
+                <label for="omrInstPhone">Phone Number(s)</label>
+                <input type="text" id="omrInstPhone" placeholder="e.g. 9876543210, 9123456789" value="" />
+              </div>
+              <div class="field">
+                <label for="omrInstEmail">Email ID</label>
+                <input type="text" id="omrInstEmail" placeholder="e.g. info@academy.in" value="" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Sheet Configuration -->
+          <div class="control-group">
+            <span class="group-title">OMR Configuration</span>
+            <div class="grid-2col">
+              <div class="field">
+                <label for="omrQCount">Total Questions</label>
+                <input type="number" id="omrQCount" value="30" min="5" max="200" step="1" inputmode="numeric" />
+              </div>
+              <div class="field">
+                <label for="omrOptions">Options per Q</label>
+                <select id="omrOptions">
+                  <option value="4" selected>4 Options (A–D)</option>
+                  <option value="5">5 Options (A–E)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2col">
+              <div class="field">
+                <label for="omrRollDigits">Roll No. Digits</label>
+                <select id="omrRollDigits">
+                  <option value="5">5 Digits</option>
+                  <option value="6">6 Digits</option>
+                  <option value="7">7 Digits</option>
+                  <option value="8" selected>8 Digits</option>
+                  <option value="10">10 Digits</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="omrTheme">Official Ink Theme</label>
+                <select id="omrTheme">
+                  <option value="pink">NTA / NEET Pink</option>
+                  <option value="blue">UPSC / JEE Blue</option>
+                  <option value="black">Classic Black</option>
+                  <option value="emerald" selected>State PSC Emerald</option>
+                  <option value="amber">Board / School Amber</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle-row" for="omrShowInstructions">
+                <div class="toggle-copy">
+                  <strong>Instructions Strip</strong>
+                  <span>Standard filling rules box above bubbles</span>
+                </div>
+                <input type="checkbox" id="omrShowInstructions" class="toggle-input" checked />
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </label>
+
+              <label class="toggle-row" for="omrShowWatermark">
+                <div class="toggle-copy">
+                  <strong>ParikshaKit Footer Credit</strong>
+                  <span>Tiny "Generated via ParikshaKit" footer line</span>
+                </div>
+                <input type="checkbox" id="omrShowWatermark" class="toggle-input" checked />
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <button type="button" id="omrPrintBtn" class="btn btn-primary btn-grow">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span>Print / Save A4 PDF</span>
+            </button>
+            <button type="button" id="omrClearBubblesBtn" class="btn btn-secondary">Clear Marks</button>
+          </div>
+          <p class="helper-note">Tip: आप प्रीव्यू पर किसी भी बबल (circle) पर टैप करके उसे भर या खाली कर सकते हैं।</p>
+        </div>
+
+        <!-- Right A4 Sheet Preview -->
+        <div class="card preview-panel omr-preview-card">
+          <div class="preview-toolbar">
+            <span class="preview-label">A4 OMR Sheet Preview</span>
+            <span class="output-chip" id="omrStatsChip">30 Q · A–D · Emerald</span>
+          </div>
+          <div class="omr-stage">
+            <div class="omr-sheet theme-emerald" id="omrSheet">
+              <!-- Corner Fiducials -->
+              <span class="fiducial tl" aria-hidden="true"></span>
+              <span class="fiducial tr" aria-hidden="true"></span>
+              <span class="fiducial bl" aria-hidden="true"></span>
+              <span class="fiducial br" aria-hidden="true"></span>
+
+              <!-- Left Optical Timing Track -->
+              <div class="omr-timing-track" id="omrTimingTrack" aria-hidden="true"></div>
+
+              <div class="omr-inner">
+                <!-- Header -->
+                <div class="omr-head">
+                  <div class="omr-brand-left">
+                    <img id="omrSheetLogo" class="omr-sheet-logo" alt="Institute Logo" hidden />
+                    <div class="omr-head-text">
+                      <div class="omr-inst-name" id="omrSheetInstName">ParikshaKit Model Test Centre</div>
+                      <div class="omr-inst-tag" id="omrSheetInstTag">Official Practice OMR Answer Sheet</div>
+                      <div class="omr-inst-contact" id="omrSheetInstContact">Main Road, Jharkhand</div>
+                    </div>
+                  </div>
+                  <div class="omr-head-right">
+                    <div class="omr-exam-badge" id="omrSheetExamBadge">JAC 10TH</div>
+                    <svg class="omr-barcode" id="omrBarcode" viewBox="0 0 120 26" aria-label="Barcode"></svg>
+                    <div class="omr-serial" id="omrSerialNo">PK-2026-1048</div>
+                  </div>
+                </div>
+
+                <!-- Candidate Fields -->
+                <div class="omr-fields-grid" id="omrFieldsGrid"></div>
+
+                <!-- Instructions Strip -->
+                <div class="omr-instructions" id="omrInstructionsBox">
+                  <strong>Instructions:</strong> Use <strong>Blue/Black Ball Point Pen</strong> only. Darken the circle completely &#9679;. Do not fold, staple or make stray marks on the timing track.
+                </div>
+
+                <!-- Top Grids: Roll No + Optional Roll Code + Booklet Set / Stream -->
+                <div class="omr-top-grids" id="omrTopGrids"></div>
+
+                <!-- Answer Bubbles Area -->
+                <div class="omr-answers-wrap" id="omrAnswersWrap"></div>
+
+                <!-- Signatures & Footer -->
+                <div class="omr-signatures">
+                  <div class="omr-sig-box">
+                    <div class="omr-sig-line"></div>
+                    <span>Candidate's Signature</span>
+                  </div>
+                  <div class="omr-sig-box">
+                    <div class="omr-sig-line"></div>
+                    <span>Invigilator's Signature</span>
+                  </div>
+                </div>
+                <div class="omr-footer-note" id="omrFooterNote">Generated via ParikshaKit · Print at 100% scale (A4 Portrait)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- PANEL 4: AGE CALC -->
     <section id="panel-age" class="panel" role="tabpanel">
       <div class="section-intro">
@@ -514,6 +741,39 @@
       </div>
 
       <div class="picker-list" id="presetList"></div>
+    </div>
+  </div>
+
+  <!-- OMR TEMPLATE PICKER MODAL -->
+  <div class="picker-backdrop" id="omrTplModal" hidden role="dialog" aria-modal="true" aria-labelledby="omrTplTitle">
+    <div class="picker-sheet">
+      <div class="picker-handle" aria-hidden="true"></div>
+      <div class="picker-header">
+        <div>
+          <h2 id="omrTplTitle">Official Exam OMR Templates</h2>
+          <p class="picker-sub">CBSE &amp; JAC 10th/11th/12th, NEET, JEE, UPSC, SSC, Banking, Railway, State PSC</p>
+        </div>
+        <button type="button" class="picker-close" id="omrTplCloseBtn" aria-label="Close template picker">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="picker-search-wrap">
+        <svg class="picker-search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="omrTplSearch" class="picker-search" placeholder="Search (e.g. JAC 10th, CBSE, NEET, UPSC, BPSC)..." autocomplete="off" />
+      </div>
+
+      <div class="picker-chips" id="omrTplChips" role="tablist" aria-label="Filter OMR category">
+        <button type="button" class="chip active" data-cat="All">All</button>
+        <button type="button" class="chip" data-cat="Boards (CBSE / JAC)">Boards (CBSE / JAC)</button>
+        <button type="button" class="chip" data-cat="Medical / Engg">Medical / Engg</button>
+        <button type="button" class="chip" data-cat="UPSC / SSC">UPSC / SSC</button>
+        <button type="button" class="chip" data-cat="Banking / Railway">Banking / Railway</button>
+        <button type="button" class="chip" data-cat="State PSC">State PSC</button>
+        <button type="button" class="chip" data-cat="School / Olympiad">School / Olympiad</button>
+      </div>
+
+      <div class="picker-list" id="omrTplList"></div>
     </div>
   </div>
 
