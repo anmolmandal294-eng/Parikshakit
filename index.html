@@ -4,19 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <!-- Primary SEO Meta Tags -->
   <title>ParikshaKit — Exam Photo, Signature, DOP, A4 Sheet &amp; Age Calculator</title>
   <meta name="title" content="ParikshaKit — Exam Photo, Signature, DOP, A4 Sheet & Age Calculator" />
-  <meta name="description" content="ParikshaKit is a free browser-based tool for Indian government exam aspirants: photo resizer, signature paper whitener, DOP & name stamper, A4 print sheet maker, photo-signature merger, and exact age calculator." />
+  <meta name="description" content="ParikshaKit is a free browser-based utility for Indian government exam aspirants: photo resizer, signature whitener, DOP & name stamper, A4 sheet maker, photo-signature merger, and exact age calculator." />
   <meta name="keywords" content="ParikshaKit, exam photo resizer, SSC photo size, signature whitener, DOP stamp on photo, A4 passport photo sheet, photo signature merge, exam age calculator" />
   <meta name="author" content="Arvind Kumar" />
   <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#10b981" />
+  <meta name="theme-color" content="#ffffff" />
 
-  <!-- Canonical URL -->
   <link rel="canonical" href="https://anmolmandal294-eng.github.io/ParikshaKit/" />
-
-  <!-- Official Icons for Browser Tabs & Google Search Results -->
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
   <link rel="icon" type="image/png" sizes="48x48" href="icons/icon-48.png" />
@@ -25,21 +21,18 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
 
-  <!-- Open Graph / WhatsApp / Facebook -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="ParikshaKit" />
   <meta property="og:url" content="https://anmolmandal294-eng.github.io/ParikshaKit/" />
   <meta property="og:title" content="ParikshaKit — Exam Photo, Signature & A4 Sheet Tool" />
-  <meta property="og:description" content="Resize exam photos, whiten signatures, add DOP/name stamps, make A4 sheets, merge photo+sign, and calculate age directly in your browser." />
+  <meta property="og:description" content="Precision browser-based photo resizer, signature whitener, DOP stamper, A4 print sheet maker, merger, and age calculator." />
   <meta property="og:image" content="https://anmolmandal294-eng.github.io/ParikshaKit/icons/og-image.png" />
 
-  <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="ParikshaKit — Exam Photo, Signature & A4 Sheet Tool" />
-  <meta name="twitter:description" content="Free client-side utility for SSC, Railway, UPSC, Police & Indian government exam forms." />
+  <meta name="twitter:description" content="Precision utility for SSC, Railway, UPSC, Police & Indian government exam forms." />
   <meta name="twitter:image" content="https://anmolmandal294-eng.github.io/ParikshaKit/icons/og-image.png" />
 
-  <!-- Google Search Site Name & Structured Data (JSON-LD) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -70,222 +63,414 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="bg-orb orb-1"></div>
-  <div class="bg-orb orb-2"></div>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img src="icons/icon-96.png" alt="ParikshaKit" class="brand-logo" width="32" height="32" />
+        <div class="brand-text">
+          <span class="brand-name">ParikshaKit</span>
+          <span class="brand-tag">Document Studio</span>
+        </div>
+      </div>
 
-  <header class="glass topbar">
-    <div class="brand">
-      <img src="icons/icon-96.png" alt="ParikshaKit official icon" class="logo-img" width="44" height="44" />
-      <div>
-        <h1>ParikshaKit</h1>
-        <p class="subtitle">Exam Photo, Signature &amp; Form Media Suite</p>
+      <nav class="segmented-nav" role="tablist" aria-label="Workspace tools">
+        <button class="nav-btn active" data-tab="studio" role="tab" aria-selected="true" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Studio</span>
+        </button>
+        <button class="nav-btn" data-tab="a4" role="tab" aria-selected="false" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>A4 Sheet</span>
+        </button>
+        <button class="nav-btn" data-tab="merge" role="tab" aria-selected="false" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+          <span>Merge</span>
+        </button>
+        <button class="nav-btn" data-tab="age" role="tab" aria-selected="false" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Age Calc</span>
+        </button>
+      </nav>
+
+      <div class="header-status">
+        <span class="status-dot"></span>
+        <span id="swStatus">Local Mode</span>
       </div>
     </div>
-    <nav class="tabs" role="tablist" aria-label="Tool tabs">
-      <button class="tab active" data-tab="studio" role="tab" aria-selected="true">Studio</button>
-      <button class="tab" data-tab="a4" role="tab" aria-selected="false">A4 Sheet</button>
-      <button class="tab" data-tab="merge" role="tab" aria-selected="false">Merge</button>
-      <button class="tab" data-tab="age" role="tab" aria-selected="false">Age Calc</button>
-    </nav>
   </header>
 
-  <main class="container">
-    <!-- AD SLOT TOP (Adsterra ready) -->
-    <section class="glass ad-slot" aria-label="Advertisement slot top">
-      <span class="ad-badge">SPONSORED</span>
-      <div id="adsterra-top">Adsterra Header Banner (320x50 / 728x90) ready slot</div>
-    </section>
+  <main class="workspace">
+    <!-- AD SLOT TOP -->
+    <div class="ad-banner" aria-label="Sponsored banner top">
+      <span class="ad-label">AD</span>
+      <div id="adsterra-top" class="ad-content">Paste Adsterra header banner script (320×50 / 728×90) here</div>
+    </div>
 
-    <!-- TAB 1: STUDIO -->
-    <section id="panel-studio" class="panel active glass" role="tabpanel">
-      <div class="panel-head">
-        <h2>Photo &amp; Signature Studio</h2>
-        <p>Resize, brighten signature background, add DOP/Name stamp, and export exact KB/PX files locally — zero server uploads.</p>
+    <!-- PANEL 1: STUDIO -->
+    <section id="panel-studio" class="panel active" role="tabpanel">
+      <div class="section-intro">
+        <div>
+          <h1>Photo &amp; Signature Studio</h1>
+          <p>Exact dimensions, signature whitening, and DOP stamping — processed privately in your browser.</p>
+        </div>
+        <div class="privacy-chip">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>No server upload</span>
+        </div>
       </div>
 
-      <div class="grid-2">
-        <div class="controls">
-          <div class="field">
-            <label for="studioFile">Upload Photo or Signature</label>
-            <input type="file" id="studioFile" accept="image/*" />
+      <div class="studio-layout">
+        <!-- Left Inspector Controls -->
+        <div class="card inspector">
+          <!-- Custom Upload Dropzone -->
+          <div class="control-group">
+            <span class="group-title">Source File</span>
+            <label class="dropzone" for="studioFile" id="studioDropzone">
+              <input type="file" id="studioFile" accept="image/*" class="sr-only" />
+              <div class="dz-empty" id="studioDzEmpty">
+                <div class="dz-icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <div class="dz-text">
+                  <strong>Tap to upload photo or signature</strong>
+                  <span>JPG, PNG or WEBP · Instant local preview</span>
+                </div>
+              </div>
+              <div class="dz-filled" id="studioDzFilled" hidden>
+                <div class="dz-file-info">
+                  <span class="dz-file-name" id="studioFileName">image.jpg</span>
+                  <span class="dz-file-meta" id="studioFileMeta">0 × 0 px</span>
+                </div>
+                <span class="dz-change">Change</span>
+              </div>
+            </label>
           </div>
 
-          <div class="field-row">
-            <div class="field">
-              <label for="presetSelect">Exam Preset</label>
-              <select id="presetSelect">
-                <option value="custom">Custom Dimensions</option>
-                <option value="ssc_photo">SSC / Railway Photo (200x230)</option>
-                <option value="ssc_sign">SSC / Railway Sign (140x60)</option>
-                <option value="upsc_photo">UPSC Photo (350x350)</option>
-                <option value="passport">Passport / ID (413x531)</option>
-                <option value="police_photo">Police / State Exam (300x360)</option>
-              </select>
+          <!-- Preset & Format -->
+          <div class="control-group">
+            <span class="group-title">Dimensions &amp; Format</span>
+            <div class="grid-2col">
+              <div class="field">
+                <label for="presetSelect">Exam Preset</label>
+                <select id="presetSelect">
+                  <option value="custom">Custom Size</option>
+                  <option value="ssc_photo">SSC / Railway Photo (200×230)</option>
+                  <option value="ssc_sign">SSC / Railway Sign (140×60)</option>
+                  <option value="upsc_photo">UPSC Photo (350×350)</option>
+                  <option value="passport">Passport / ID (413×531)</option>
+                  <option value="police_photo">Police / State Exam (300×360)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="formatSelect">File Format</label>
+                <select id="formatSelect">
+                  <option value="image/jpeg">JPEG (.jpg)</option>
+                  <option value="image/png">PNG (.png)</option>
+                  <option value="image/webp">WEBP (.webp)</option>
+                </select>
+              </div>
             </div>
-            <div class="field">
-              <label for="formatSelect">Output Format</label>
-              <select id="formatSelect">
-                <option value="image/jpeg">JPEG (.jpg)</option>
-                <option value="image/png">PNG (.png)</option>
-                <option value="image/webp">WEBP (.webp)</option>
-              </select>
+
+            <div class="grid-2col">
+              <div class="field">
+                <label for="outWidth">Width (px)</label>
+                <input type="number" id="outWidth" value="350" min="32" max="4000" inputmode="numeric" />
+              </div>
+              <div class="field">
+                <label for="outHeight">Height (px)</label>
+                <input type="number" id="outHeight" value="450" min="32" max="4000" inputmode="numeric" />
+              </div>
             </div>
           </div>
 
-          <div class="field-row">
-            <div class="field">
-              <label for="outWidth">Width (px)</label>
-              <input type="number" id="outWidth" value="350" min="32" max="4000" />
-            </div>
-            <div class="field">
-              <label for="outHeight">Height (px)</label>
-              <input type="number" id="outHeight" value="450" min="32" max="4000" />
-            </div>
-          </div>
-
-          <div class="field-row">
-            <div class="field">
-              <label for="qualityRange">Quality: <span id="qualityVal">85</span>%</label>
+          <!-- Adjustments -->
+          <div class="control-group">
+            <span class="group-title">Adjustments</span>
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="qualityRange">Compression Quality</label>
+                <span class="value-badge" id="qualityVal">85%</span>
+              </div>
               <input type="range" id="qualityRange" min="15" max="100" value="85" />
             </div>
-            <div class="field">
-              <label for="brightRange">Brightness / Whiten: <span id="brightVal">105</span>%</label>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="brightRange">Brightness / Paper Whiten</label>
+                <span class="value-badge" id="brightVal">105%</span>
+              </div>
               <input type="range" id="brightRange" min="60" max="165" value="105" />
             </div>
-          </div>
 
-          <div class="field-row">
-            <div class="field">
-              <label for="stampName">Name Stamp (Optional)</label>
-              <input type="text" id="stampName" placeholder="e.g. ARVIND KUMAR" />
+            <div class="toggle-list">
+              <label class="toggle-row" for="signWhitener">
+                <div class="toggle-copy">
+                  <strong>Signature Paper Whitener</strong>
+                  <span>Removes grey shadows for crisp ink contrast</span>
+                </div>
+                <input type="checkbox" id="signWhitener" class="toggle-input" />
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </label>
+
+              <label class="toggle-row" for="addBorder">
+                <div class="toggle-copy">
+                  <strong>Thin Border Frame</strong>
+                  <span>Adds a clean 1.5px dark border around output</span>
+                </div>
+                <input type="checkbox" id="addBorder" class="toggle-input" />
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </label>
             </div>
-            <div class="field">
-              <label for="stampDop">DOP / Date Stamp (Optional)</label>
-              <input type="text" id="stampDop" placeholder="e.g. DOP: 19/12/2026" />
+          </div>
+
+          <!-- Stamps -->
+          <div class="control-group">
+            <span class="group-title">Name &amp; Date Stamp (Optional)</span>
+            <div class="grid-2col">
+              <div class="field">
+                <label for="stampName">Candidate Name</label>
+                <input type="text" id="stampName" placeholder="ARVIND KUMAR" />
+              </div>
+              <div class="field">
+                <label for="stampDop">Date of Photo (DOP)</label>
+                <input type="text" id="stampDop" placeholder="DOP: 19/12/2026" />
+              </div>
             </div>
           </div>
 
-          <div class="checks">
-            <label><input type="checkbox" id="signWhitener" /> Signature Paper Whitener</label>
-            <label><input type="checkbox" id="addBorder" /> Thin Border Frame</label>
+          <!-- Action Row -->
+          <div class="action-bar">
+            <button id="downloadStudioBtn" class="btn btn-primary btn-grow" type="button" disabled>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Download Output</span>
+            </button>
+            <button id="resetStudioBtn" class="btn btn-secondary" type="button">Reset</button>
           </div>
-
-          <div class="actions">
-            <button id="renderStudioBtn" class="btn primary" type="button">Apply &amp; Preview</button>
-            <button id="downloadStudioBtn" class="btn success" type="button" disabled>Download File</button>
-            <button id="resetStudioBtn" class="btn ghost" type="button">Reset</button>
-          </div>
-          <p class="meta" id="studioMeta">No image loaded yet.</p>
+          <p class="helper-note" id="studioMeta">Upload a photo or signature to begin.</p>
         </div>
 
-        <div class="preview-box">
-          <canvas id="studioCanvas" width="350" height="450"></canvas>
+        <!-- Right Canvas Preview -->
+        <div class="card preview-panel">
+          <div class="preview-toolbar">
+            <span class="preview-label">Live Preview</span>
+            <span class="output-chip" id="studioOutputChip">— × — px · — KB</span>
+          </div>
+          <div class="canvas-stage">
+            <canvas id="studioCanvas" width="350" height="450"></canvas>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: A4 SHEET -->
-    <section id="panel-a4" class="panel glass" role="tabpanel">
-      <div class="panel-head">
-        <h2>A4 Photo Sheet Maker</h2>
-        <p>Arrange multiple exam photos on a print-ready A4 sheet with clean cutting borders.</p>
+    <!-- PANEL 2: A4 SHEET -->
+    <section id="panel-a4" class="panel" role="tabpanel">
+      <div class="section-intro">
+        <div>
+          <h1>A4 Photo Sheet Maker</h1>
+          <p>Generate print-ready passport photo sheets with subtle cut guides.</p>
+        </div>
       </div>
-      <div class="controls">
-        <div class="field-row">
-          <div class="field">
-            <label for="a4File">Select Photo</label>
-            <input type="file" id="a4File" accept="image/*" />
+
+      <div class="studio-layout">
+        <div class="card inspector">
+          <div class="control-group">
+            <span class="group-title">Photo Source</span>
+            <label class="dropzone" for="a4File" id="a4Dropzone">
+              <input type="file" id="a4File" accept="image/*" class="sr-only" />
+              <div class="dz-empty" id="a4DzEmpty">
+                <div class="dz-icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <div class="dz-text">
+                  <strong>Tap to select passport photo</strong>
+                  <span>High-resolution JPG or PNG recommended</span>
+                </div>
+              </div>
+              <div class="dz-filled" id="a4DzFilled" hidden>
+                <div class="dz-file-info">
+                  <span class="dz-file-name" id="a4FileName">photo.jpg</span>
+                  <span class="dz-file-meta" id="a4FileMeta">Ready</span>
+                </div>
+                <span class="dz-change">Change</span>
+              </div>
+            </label>
           </div>
-          <div class="field">
-            <label for="a4Copies">Number of Copies</label>
-            <select id="a4Copies">
-              <option value="6">6 Copies (2x3)</option>
-              <option value="8">8 Copies (2x4)</option>
-              <option value="12" selected>12 Copies (3x4)</option>
-              <option value="16">16 Copies (4x4)</option>
-            </select>
+
+          <div class="control-group">
+            <span class="group-title">Sheet Layout</span>
+            <div class="field">
+              <label for="a4Copies">Copies per A4 Page</label>
+              <select id="a4Copies">
+                <option value="6">6 Copies (2 × 3 Grid)</option>
+                <option value="8">8 Copies (2 × 4 Grid)</option>
+                <option value="12" selected>12 Copies (3 × 4 Grid)</option>
+                <option value="16">16 Copies (4 × 4 Grid)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <button id="generateA4Btn" class="btn btn-secondary" type="button">Update Grid</button>
+            <button id="downloadA4Btn" class="btn btn-primary btn-grow" type="button" disabled>Download A4 JPG</button>
+          </div>
+          <p class="helper-note" id="a4Meta">Upload a photo to build your A4 print sheet.</p>
+        </div>
+
+        <div class="card preview-panel">
+          <div class="preview-toolbar">
+            <span class="preview-label">A4 Print Preview</span>
+            <span class="output-chip">800 × 1131 px · JPEG</span>
+          </div>
+          <div class="canvas-stage">
+            <canvas id="a4Canvas" width="800" height="1131"></canvas>
           </div>
         </div>
-        <div class="actions">
-          <button id="generateA4Btn" class="btn primary" type="button">Generate A4 Sheet</button>
-          <button id="downloadA4Btn" class="btn success" type="button" disabled>Download A4 JPG</button>
-        </div>
-        <p class="meta" id="a4Meta">Upload a photo to create a print-ready A4 sheet.</p>
-      </div>
-      <div class="preview-box wide">
-        <canvas id="a4Canvas" width="800" height="1131"></canvas>
       </div>
     </section>
 
-    <!-- TAB 3: MERGE -->
-    <section id="panel-merge" class="panel glass" role="tabpanel">
-      <div class="panel-head">
-        <h2>Photo + Signature Merger</h2>
-        <p>Combine candidate photo and signature into a single stacked or side-by-side form image.</p>
+    <!-- PANEL 3: MERGE -->
+    <section id="panel-merge" class="panel" role="tabpanel">
+      <div class="section-intro">
+        <div>
+          <h1>Photo &amp; Signature Merger</h1>
+          <p>Combine candidate photo and signature into a single upload-ready image.</p>
+        </div>
       </div>
-      <div class="controls">
-        <div class="field-row">
-          <div class="field">
-            <label for="mergePhoto">Photo</label>
-            <input type="file" id="mergePhoto" accept="image/*" />
+
+      <div class="studio-layout">
+        <div class="card inspector">
+          <div class="control-group">
+            <span class="group-title">Upload Assets</span>
+            <label class="dropzone compact" for="mergePhoto" id="mergePhotoDropzone">
+              <input type="file" id="mergePhoto" accept="image/*" class="sr-only" />
+              <div class="dz-empty" id="mergePhotoEmpty">
+                <div class="dz-icon">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                </div>
+                <div class="dz-text">
+                  <strong>Upload Photo</strong>
+                  <span>Passport / front-facing image</span>
+                </div>
+              </div>
+              <div class="dz-filled" id="mergePhotoFilled" hidden>
+                <div class="dz-file-info">
+                  <span class="dz-file-name" id="mergePhotoName">photo.jpg</span>
+                  <span class="dz-file-meta">Loaded</span>
+                </div>
+                <span class="dz-change">Change</span>
+              </div>
+            </label>
+
+            <label class="dropzone compact" for="mergeSign" id="mergeSignDropzone">
+              <input type="file" id="mergeSign" accept="image/*" class="sr-only" />
+              <div class="dz-empty" id="mergeSignEmpty">
+                <div class="dz-icon">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </div>
+                <div class="dz-text">
+                  <strong>Upload Signature</strong>
+                  <span>Dark ink on white paper</span>
+                </div>
+              </div>
+              <div class="dz-filled" id="mergeSignFilled" hidden>
+                <div class="dz-file-info">
+                  <span class="dz-file-name" id="mergeSignName">signature.jpg</span>
+                  <span class="dz-file-meta">Loaded</span>
+                </div>
+                <span class="dz-change">Change</span>
+              </div>
+            </label>
           </div>
-          <div class="field">
-            <label for="mergeSign">Signature</label>
-            <input type="file" id="mergeSign" accept="image/*" />
+
+          <div class="control-group">
+            <span class="group-title">Arrangement</span>
+            <div class="field">
+              <label for="mergeLayout">Layout Direction</label>
+              <select id="mergeLayout">
+                <option value="vertical">Stacked (Photo above Signature)</option>
+                <option value="horizontal">Side by Side</option>
+              </select>
+            </div>
           </div>
-          <div class="field">
-            <label for="mergeLayout">Layout</label>
-            <select id="mergeLayout">
-              <option value="vertical">Stacked (Photo above Signature)</option>
-              <option value="horizontal">Side by Side</option>
-            </select>
+
+          <div class="action-bar">
+            <button id="generateMergeBtn" class="btn btn-secondary" type="button">Merge Preview</button>
+            <button id="downloadMergeBtn" class="btn btn-primary btn-grow" type="button" disabled>Download Merged JPG</button>
+          </div>
+          <p class="helper-note" id="mergeMeta">Upload both photo and signature to combine them.</p>
+        </div>
+
+        <div class="card preview-panel">
+          <div class="preview-toolbar">
+            <span class="preview-label">Merged Output</span>
+            <span class="output-chip">600 × 720 px · JPEG</span>
+          </div>
+          <div class="canvas-stage">
+            <canvas id="mergeCanvas" width="600" height="720"></canvas>
           </div>
         </div>
-        <div class="actions">
-          <button id="generateMergeBtn" class="btn primary" type="button">Merge Images</button>
-          <button id="downloadMergeBtn" class="btn success" type="button" disabled>Download Merged JPG</button>
-        </div>
-        <p class="meta" id="mergeMeta">Upload both a photo and a signature to merge them.</p>
-      </div>
-      <div class="preview-box wide">
-        <canvas id="mergeCanvas" width="600" height="720"></canvas>
       </div>
     </section>
 
-    <!-- TAB 4: AGE CALC -->
-    <section id="panel-age" class="panel glass" role="tabpanel">
-      <div class="panel-head">
-        <h2>Exam Age Calculator</h2>
-        <p>Calculate exact age as of any recruitment notification cutoff date.</p>
+    <!-- PANEL 4: AGE CALC -->
+    <section id="panel-age" class="panel" role="tabpanel">
+      <div class="section-intro">
+        <div>
+          <h1>Exam Age Calculator</h1>
+          <p>Verify your exact eligibility age against any official recruitment cutoff date.</p>
+        </div>
       </div>
-      <div class="controls">
-        <div class="field-row">
+
+      <div class="card age-card">
+        <div class="grid-2col">
           <div class="field">
             <label for="dobInput">Date of Birth</label>
             <input type="date" id="dobInput" />
           </div>
           <div class="field">
-            <label for="cutoffInput">Cutoff / Exam Date</label>
+            <label for="cutoffInput">Cutoff / Reference Date</label>
             <input type="date" id="cutoffInput" />
           </div>
         </div>
-        <div class="actions">
-          <button id="calcAgeBtn" class="btn primary" type="button">Calculate Age</button>
+
+        <div class="action-bar">
+          <button id="calcAgeBtn" class="btn btn-primary" type="button">Calculate Exact Age</button>
         </div>
-        <div class="result-card" id="ageResult">Select dates and tap Calculate Age.</div>
+
+        <div class="age-result-grid" id="ageResultGrid" hidden>
+          <div class="stat-box">
+            <span class="stat-num" id="ageYears">0</span>
+            <span class="stat-lbl">Years</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="ageMonths">0</span>
+            <span class="stat-lbl">Months</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="ageDays">0</span>
+            <span class="stat-lbl">Days</span>
+          </div>
+          <div class="stat-box accent">
+            <span class="stat-num" id="ageTotalDays">0</span>
+            <span class="stat-lbl">Total Days</span>
+          </div>
+        </div>
+        <p class="helper-note" id="ageMeta">Select both dates and calculate your exact age.</p>
       </div>
     </section>
 
-    <!-- AD SLOT BOTTOM (Adsterra ready) -->
-    <section class="glass ad-slot" aria-label="Advertisement slot bottom">
-      <span class="ad-badge">SPONSORED</span>
-      <div id="adsterra-bottom">Adsterra Footer Banner / Native Ad ready slot</div>
-    </section>
+    <!-- AD SLOT BOTTOM -->
+    <div class="ad-banner" aria-label="Sponsored banner bottom">
+      <span class="ad-label">AD</span>
+      <div id="adsterra-bottom" class="ad-content">Paste Adsterra native / footer banner script here</div>
+    </div>
   </main>
 
-  <footer class="glass footer">
-    <span>ParikshaKit · 100% browser-based processing (private &amp; fast)</span>
-    <span id="swStatus">Ready</span>
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <span>ParikshaKit · Built for Indian Government Exam Aspirants</span>
+      <span>100% client-side processing · Privacy-first</span>
+    </div>
   </footer>
 
   <script src="app.js"></script>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'parikshakit-v2';
+const CACHE_NAME = 'parikshakit-v3';
 const ASSETS = [
   './',
   './index.html',
