@@ -153,12 +153,67 @@
               <div class="field">
                 <label for="presetSelect">Exam Preset</label>
                 <select id="presetSelect">
-                  <option value="custom">Custom Size</option>
-                  <option value="ssc_photo">SSC / Railway Photo (200×230)</option>
-                  <option value="ssc_sign">SSC / Railway Sign (140×60)</option>
-                  <option value="upsc_photo">UPSC Photo (350×350)</option>
-                  <option value="passport">Passport / ID (413×531)</option>
-                  <option value="police_photo">Police / State Exam (300×360)</option>
+                  <option value="custom">Custom Size (Manual)</option>
+                  <optgroup label="SSC Exams">
+                    <option value="ssc_cgl_photo">SSC CGL / CHSL / GD Photo (275×354 · 20–50 KB)</option>
+                    <option value="ssc_cgl_sign">SSC CGL / Steno / Sel. Post Sign (236×79 · 10–20 KB)</option>
+                    <option value="ssc_chsl_sign">SSC CHSL / MTS / CPO Sign (140×60 · 10–20 KB)</option>
+                    <option value="ssc_gd_sign">SSC GD Constable Sign (240×80 · 10–20 KB)</option>
+                  </optgroup>
+                  <optgroup label="UPSC Exams">
+                    <option value="upsc_photo">UPSC CSE / IAS / IPS Photo (400×400 · 20–200 KB)</option>
+                    <option value="upsc_sign">UPSC CSE / NDA / CAPF Sign (400×400 · 20–100 KB)</option>
+                    <option value="upsc_nda_photo">UPSC NDA / CAPF Photo (350×350 · 20–200 KB)</option>
+                  </optgroup>
+                  <optgroup label="Banking (IBPS / SBI)">
+                    <option value="ibps_photo">IBPS / SBI PO &amp; Clerk Photo (200×230 · 20–50 KB)</option>
+                    <option value="ibps_sign">IBPS / SBI PO &amp; Clerk Sign (140×60 · 10–20 KB)</option>
+                    <option value="ibps_lti">IBPS / SBI Left Thumb Impression (240×240 · 20–50 KB)</option>
+                    <option value="ibps_decl">IBPS Handwritten Declaration (800×400 · 50–100 KB)</option>
+                  </optgroup>
+                  <optgroup label="Railway (RRB)">
+                    <option value="rrb_ntpc_photo">RRB NTPC / Group D Photo (350×450 · 30–70 KB)</option>
+                    <option value="rrb_alp_photo">RRB ALP Photo (275×354 · 30–70 KB)</option>
+                    <option value="rrb_sign">RRB NTPC / Group D / ALP Sign (140×60 · 30–49 KB)</option>
+                  </optgroup>
+                  <optgroup label="Entrance &amp; Teaching (NTA / CBSE)">
+                    <option value="neet_ug_photo">NEET UG / JEE Main Photo (275×354 · 10–200 KB)</option>
+                    <option value="neet_ug_sign">NEET UG / JEE Main Sign (275×118 · 10–100 KB)</option>
+                    <option value="neet_pg_photo">NEET PG Photo (350×450 · 10–80 KB)</option>
+                    <option value="neet_pg_sign">NEET PG Sign (350×150 · 10–80 KB)</option>
+                    <option value="cuet_photo">CUET UG / UGC NET Photo (350×450 · 10–200 KB)</option>
+                    <option value="cuet_sign">CUET UG / UGC NET Sign (350×150 · 10–50 KB)</option>
+                    <option value="ctet_photo">CTET Photo (350×450 · 10–100 KB)</option>
+                    <option value="ctet_sign">CTET Sign (350×150 · 3–30 KB)</option>
+                  </optgroup>
+                  <optgroup label="Defence, Police &amp; Postal">
+                    <option value="agniveer_photo">Army / Navy Agniveer Photo (350×450 · 10–50 KB)</option>
+                    <option value="agniveer_sign">Army / Navy Agniveer Sign (350×150 · 10–20 KB)</option>
+                    <option value="crpf_photo">CRPF / Police Photo (350×450 · 50–100 KB)</option>
+                    <option value="crpf_sign">CRPF / Police Sign (350×150 · 20–50 KB)</option>
+                    <option value="gds_photo">India Post GDS Photo (320×400 · 30–100 KB)</option>
+                    <option value="gds_sign">India Post GDS Sign (300×120 · 20–100 KB)</option>
+                  </optgroup>
+                  <optgroup label="State PSC Exams">
+                    <option value="jpsc_photo">JPSC Jharkhand Photo (275×354 · 20–50 KB)</option>
+                    <option value="jpsc_sign">JPSC Jharkhand Sign (275×118 · 10–20 KB)</option>
+                    <option value="bpsc_photo">BPSC Bihar Photo (250×250 · 20–50 KB)</option>
+                    <option value="bpsc_sign">BPSC Bihar Sign (220×100 · 10–20 KB)</option>
+                    <option value="uppsc_photo">UPPSC Photo (394×472 · 20–50 KB)</option>
+                    <option value="uppsc_sign">UPPSC Sign (472×236 · 10–30 KB)</option>
+                    <option value="mppsc_photo">MPPSC Photo (275×354 · 25–200 KB)</option>
+                    <option value="rpsc_photo">RPSC Rajasthan Photo (350×450 · 50–100 KB)</option>
+                    <option value="rpsc_sign">RPSC Rajasthan Sign (280×80 · 20–50 KB)</option>
+                    <option value="wbcs_photo">WBPSC / WBCS Photo (138×177 · 20–100 KB)</option>
+                    <option value="wbcs_sign">WBPSC / WBCS Sign (138×59 · 10–20 KB)</option>
+                  </optgroup>
+                  <optgroup label="General / ID &amp; PSU">
+                    <option value="passport_photo">Indian Passport Photo (413×531 · 50–100 KB)</option>
+                    <option value="psu_photo">IOCL / AAI / FCI Photo (200×230 · 20–50 KB)</option>
+                    <option value="psu_sign">IOCL / AAI / FCI Sign (140×60 · 10–20 KB)</option>
+                    <option value="aibe_photo">AIBE Bar Exam Photo (350×450 · 10–50 KB)</option>
+                    <option value="epfo_sign">EPFO SSA Sign (350×150 · 4–30 KB)</option>
+                  </optgroup>
                 </select>
               </div>
               <div class="field">
@@ -169,6 +224,14 @@
                   <option value="image/webp">WEBP (.webp)</option>
                 </select>
               </div>
+            </div>
+
+            <div class="preset-spec-card" id="presetSpecCard" hidden>
+              <div class="preset-spec-top">
+                <span class="preset-spec-title" id="presetSpecTitle">Preset</span>
+                <span class="preset-spec-pill" id="presetSpecPill">—</span>
+              </div>
+              <div class="preset-spec-note" id="presetSpecNote">—</div>
             </div>
 
             <div class="grid-2col">

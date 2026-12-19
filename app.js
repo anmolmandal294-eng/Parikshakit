@@ -1,4 +1,4 @@
-// ParikshaKit — Studio-grade client-side exam media engine
+// ParikshaKit v4 — 44 Verified Indian Government Exam Presets + Smart KB Fitting
 (() => {
   'use strict';
 
@@ -99,6 +99,11 @@
   const studioFileMeta = document.getElementById('studioFileMeta');
 
   const presetSelect = document.getElementById('presetSelect');
+  const presetSpecCard = document.getElementById('presetSpecCard');
+  const presetSpecTitle = document.getElementById('presetSpecTitle');
+  const presetSpecPill = document.getElementById('presetSpecPill');
+  const presetSpecNote = document.getElementById('presetSpecNote');
+
   const formatSelect = document.getElementById('formatSelect');
   const outWidth = document.getElementById('outWidth');
   const outHeight = document.getElementById('outHeight');
@@ -117,17 +122,105 @@
   const studioOutputChip = document.getElementById('studioOutputChip');
 
   let studioImg = null;
+  let lastBlob = null;
   drawPlaceholder(studioCanvas, 'No image selected', 'Upload a photo or signature on the left');
 
-  const presets = {
-    ssc_photo: [200, 230, 78],
-    ssc_sign: [140, 60, 72],
-    upsc_photo: [350, 350, 88],
-    passport: [413, 531, 90],
-    police_photo: [300, 360, 85]
+  // 44 Indian Government Exam Presets (based on official notification specs; always verify latest notice)
+  const PRESETS = {
+    ssc_cgl_photo:  { name: 'SSC CGL / CHSL / GD Photo', w: 275, h: 354, minKB: 20, maxKB: 50, q: 82, fmt: 'image/jpeg', note: 'Plain light/white background. No caps or dark glasses. Verify live photo rules on ssc.gov.in.' },
+    ssc_cgl_sign:   { name: 'SSC CGL / Steno / Sel. Post Sign', w: 236, h: 79, minKB: 10, maxKB: 20, q: 86, fmt: 'image/jpeg', whiten: true, note: 'Black ink on plain white paper, running handwriting (no capital letters).' },
+    ssc_chsl_sign:  { name: 'SSC CHSL / MTS / CPO Sign', w: 140, h: 60, minKB: 10, maxKB: 20, q: 90, fmt: 'image/jpeg', whiten: true, note: 'Horizontal signature on unruled white paper in JPG format.' },
+    ssc_gd_sign:    { name: 'SSC GD Constable Sign', w: 240, h: 80, minKB: 10, maxKB: 20, q: 85, fmt: 'image/jpeg', whiten: true, note: 'Black ink signature between 10 KB and 20 KB in JPG.' },
+    upsc_photo:     { name: 'UPSC CSE / IAS / IPS Photo', w: 400, h: 400, minKB: 20, maxKB: 200, q: 88, fmt: 'image/jpeg', note: 'Clear colour photo, plain white background, face clearly visible.' },
+    upsc_sign:      { name: 'UPSC CSE / NDA / CAPF Sign', w: 400, h: 400, minKB: 20, maxKB: 100, q: 85, fmt: 'image/jpeg', whiten: true, note: 'Dark ink on white sheet. Official range 350–500 px, 20–100 KB.' },
+    upsc_nda_photo: { name: 'UPSC NDA / CAPF Photo', w: 350, h: 350, minKB: 20, maxKB: 200, q: 88, fmt: 'image/jpeg', note: 'Square passport photo, 350×350 px recommended.' },
+    ibps_photo:     { name: 'IBPS / SBI PO & Clerk Photo', w: 200, h: 230, minKB: 20, maxKB: 50, q: 88, fmt: 'image/jpeg', note: '4.5×3.5 cm light/white background. No red-eye or dark glasses.' },
+    ibps_sign:      { name: 'IBPS / SBI PO & Clerk Sign', w: 140, h: 60, minKB: 10, maxKB: 20, q: 92, fmt: 'image/jpeg', whiten: true, note: 'Black ink on white paper. Capital-letter signatures are rejected.' },
+    ibps_lti:       { name: 'IBPS / SBI Left Thumb Impression', w: 240, h: 240, minKB: 20, maxKB: 50, q: 85, fmt: 'image/jpeg', note: 'Blue or black ink stamp pad on white paper; ridges must be clear.' },
+    ibps_decl:      { name: 'IBPS Handwritten Declaration', w: 800, h: 400, minKB: 50, maxKB: 100, q: 80, fmt: 'image/jpeg', whiten: true, note: 'English handwritten text on white paper with black ink.' },
+    rrb_ntpc_photo: { name: 'RRB NTPC / Group D Photo', w: 350, h: 450, minKB: 30, maxKB: 70, q: 84, fmt: 'image/jpeg', note: 'Plain white/off-white background. Add Name & DOP if notification asks.' },
+    rrb_alp_photo:  { name: 'RRB ALP Photo', w: 275, h: 354, minKB: 30, maxKB: 70, q: 86, fmt: 'image/jpeg', note: '3.5×4.5 cm colour photo, clear eyes and ears.' },
+    rrb_sign:       { name: 'RRB NTPC / Group D / ALP Sign', w: 140, h: 60, minKB: 30, maxKB: 49, q: 98, fmt: 'image/jpeg', whiten: true, note: 'Running handwriting on white paper. Always verify KB limit in latest CEN.' },
+    neet_ug_photo:  { name: 'NEET UG / JEE Main Photo', w: 275, h: 354, minKB: 10, maxKB: 200, q: 88, fmt: 'image/jpeg', note: '80% face coverage, white background. Name & date if required.' },
+    neet_ug_sign:   { name: 'NEET UG / JEE Main Sign', w: 275, h: 118, minKB: 10, maxKB: 100, q: 88, fmt: 'image/jpeg', whiten: true, note: 'Running handwriting on white paper in JPG format.' },
+    neet_pg_photo:  { name: 'NEET PG Photo', w: 350, h: 450, minKB: 10, maxKB: 80, q: 82, fmt: 'image/jpeg', note: 'Recent colour photo with plain white background.' },
+    neet_pg_sign:   { name: 'NEET PG Sign', w: 350, h: 150, minKB: 10, maxKB: 80, q: 82, fmt: 'image/jpeg', whiten: true, note: 'Dark ink signature on white unruled paper.' },
+    cuet_photo:     { name: 'CUET UG / UGC NET Photo', w: 350, h: 450, minKB: 10, maxKB: 200, q: 88, fmt: 'image/jpeg', note: 'White background, clear ears and eyes.' },
+    cuet_sign:      { name: 'CUET UG / UGC NET Sign', w: 350, h: 150, minKB: 10, maxKB: 50, q: 84, fmt: 'image/jpeg', whiten: true, note: 'Clear signature in JPG/JPEG format.' },
+    ctet_photo:     { name: 'CTET Photo', w: 350, h: 450, minKB: 10, maxKB: 100, q: 84, fmt: 'image/jpeg', note: 'Recent passport-size colour photo.' },
+    ctet_sign:      { name: 'CTET Sign', w: 350, h: 150, minKB: 3, maxKB: 30, q: 78, fmt: 'image/jpeg', whiten: true, note: 'Clear signature between 3 KB and 30 KB.' },
+    agniveer_photo: { name: 'Army / Navy Agniveer Photo', w: 350, h: 450, minKB: 10, maxKB: 50, q: 80, fmt: 'image/jpeg', note: 'Light background, clear front-facing colour photo.' },
+    agniveer_sign:  { name: 'Army / Navy Agniveer Sign', w: 350, h: 150, minKB: 10, maxKB: 20, q: 74, fmt: 'image/jpeg', whiten: true, note: 'Black/blue ink signature under 20 KB.' },
+    crpf_photo:     { name: 'CRPF / Police Photo', w: 350, h: 450, minKB: 50, maxKB: 100, q: 88, fmt: 'image/jpeg', note: 'Recent colour photo with plain background.' },
+    crpf_sign:      { name: 'CRPF / Police Sign', w: 350, h: 150, minKB: 20, maxKB: 50, q: 85, fmt: 'image/jpeg', whiten: true, note: 'Black ink signature on clean white paper.' },
+    gds_photo:      { name: 'India Post GDS Photo', w: 320, h: 400, minKB: 30, maxKB: 100, q: 86, fmt: 'image/jpeg', note: 'Plain light background, JPG format.' },
+    gds_sign:       { name: 'India Post GDS Sign', w: 300, h: 120, minKB: 20, maxKB: 100, q: 88, fmt: 'image/jpeg', whiten: true, note: 'Clear signature on white sheet.' },
+    jpsc_photo:     { name: 'JPSC Jharkhand Photo', w: 275, h: 354, minKB: 20, maxKB: 50, q: 82, fmt: 'image/jpeg', note: 'Plain light background, clear face.' },
+    jpsc_sign:      { name: 'JPSC Jharkhand Sign', w: 275, h: 118, minKB: 10, maxKB: 20, q: 78, fmt: 'image/jpeg', whiten: true, note: 'Running handwriting on white paper.' },
+    bpsc_photo:     { name: 'BPSC Bihar Photo', w: 250, h: 250, minKB: 20, maxKB: 50, q: 84, fmt: 'image/jpeg', note: 'Square colour photo, white/light background.' },
+    bpsc_sign:      { name: 'BPSC Bihar Sign', w: 220, h: 100, minKB: 10, maxKB: 20, q: 80, fmt: 'image/jpeg', whiten: true, note: 'Clear signature between 10 KB and 20 KB.' },
+    uppsc_photo:    { name: 'UPPSC Photo', w: 394, h: 472, minKB: 20, maxKB: 50, q: 78, fmt: 'image/jpeg', note: 'Check latest UPPSC notice for photo+sign merge rules.' },
+    uppsc_sign:     { name: 'UPPSC Sign', w: 472, h: 236, minKB: 10, maxKB: 30, q: 76, fmt: 'image/jpeg', whiten: true, note: 'Black ink on clean white paper.' },
+    mppsc_photo:    { name: 'MPPSC Photo', w: 275, h: 354, minKB: 25, maxKB: 200, q: 88, fmt: 'image/jpeg', note: 'Colour photo with plain background.' },
+    rpsc_photo:     { name: 'RPSC Rajasthan Photo', w: 350, h: 450, minKB: 50, maxKB: 100, q: 88, fmt: 'image/jpeg', note: 'Passport colour photo, plain light background.' },
+    rpsc_sign:      { name: 'RPSC Rajasthan Sign', w: 280, h: 80, minKB: 20, maxKB: 50, q: 88, fmt: 'image/jpeg', whiten: true, note: 'Wide signature format on white paper.' },
+    wbcs_photo:     { name: 'WBPSC / WBCS Photo', w: 138, h: 177, minKB: 20, maxKB: 100, q: 94, fmt: 'image/jpeg', note: 'Compact passport photo, clear contrast.' },
+    wbcs_sign:      { name: 'WBPSC / WBCS Sign', w: 138, h: 59, minKB: 10, maxKB: 20, q: 92, fmt: 'image/jpeg', whiten: true, note: 'Black ink signature on white sheet.' },
+    passport_photo: { name: 'Indian Passport Photo', w: 413, h: 531, minKB: 50, maxKB: 100, q: 86, fmt: 'image/jpeg', note: 'MEA 35×45 mm standard, white background, neutral expression.' },
+    psu_photo:      { name: 'IOCL / AAI / FCI Photo', w: 200, h: 230, minKB: 20, maxKB: 50, q: 88, fmt: 'image/jpeg', note: 'Standard PSU portal passport photo.' },
+    psu_sign:       { name: 'IOCL / AAI / FCI Sign', w: 140, h: 60, minKB: 10, maxKB: 20, q: 92, fmt: 'image/jpeg', whiten: true, note: 'Standard PSU portal signature.' },
+    aibe_photo:     { name: 'AIBE Bar Exam Photo', w: 350, h: 450, minKB: 10, maxKB: 50, q: 80, fmt: 'image/jpeg', note: 'Passport-size photo under 50 KB.' },
+    epfo_sign:      { name: 'EPFO SSA Sign', w: 350, h: 150, minKB: 4, maxKB: 30, q: 78, fmt: 'image/jpeg', whiten: true, note: 'Clear signature between 4 KB and 30 KB.' }
   };
 
-  function renderStudio() {
+  function updatePresetCard() {
+    const p = PRESETS[presetSelect.value];
+    if (!p) {
+      presetSpecCard.hidden = true;
+      return;
+    }
+    presetSpecCard.hidden = false;
+    presetSpecTitle.textContent = p.name;
+    presetSpecPill.textContent = `${p.w}×${p.h} px · ${p.minKB}–${p.maxKB} KB · JPG`;
+    presetSpecNote.textContent = p.note;
+  }
+
+  function encodeWithinPreset(canvas, mime, targetQ, preset, cb) {
+    if (!preset || mime === 'image/png') {
+      canvas.toBlob(blob => cb(blob, targetQ), mime, targetQ);
+      return;
+    }
+    const maxBytes = preset.maxKB * 1024;
+    const minBytes = preset.minKB * 1024;
+    canvas.toBlob(blob => {
+      if (!blob) return cb(null, targetQ);
+      if (blob.size <= maxBytes && blob.size >= minBytes) return cb(blob, targetQ);
+      // Binary search quality between 0.15 and 0.99 to fit inside maxKB
+      let lo = 0.15, hi = 0.99, best = blob, bestQ = targetQ;
+      let steps = 0;
+      function step() {
+        if (steps++ >= 7) return cb(best, bestQ);
+        const mid = (lo + hi) / 2;
+        canvas.toBlob(b => {
+          if (!b) return cb(best, bestQ);
+          if (b.size <= maxBytes && b.size >= minBytes) {
+            return cb(b, mid);
+          }
+          if (b.size > maxBytes) {
+            hi = mid;
+            if (best.size > maxBytes || b.size < best.size) { best = b; bestQ = mid; }
+          } else {
+            lo = mid;
+            if (best.size < minBytes || (b.size <= maxBytes && b.size > best.size)) { best = b; bestQ = mid; }
+          }
+          step();
+        }, mime, mid);
+      }
+      step();
+    }, mime, targetQ);
+  }
+
+  function renderStudio(autoFit = false) {
     if (!studioImg) return;
     const w = Math.min(4000, Math.max(32, parseInt(outWidth.value, 10) || 350));
     const h = Math.min(4000, Math.max(32, parseInt(outHeight.value, 10) || 450));
@@ -165,14 +258,44 @@
 
     downloadStudioBtn.disabled = false;
     const mime = formatSelect.value;
-    const q = Math.min(1, Math.max(0.1, parseInt(qualityRange.value, 10) / 100));
-    studioCanvas.toBlob(blob => {
-      if (blob) {
-        const kb = (blob.size / 1024).toFixed(1);
-        studioOutputChip.textContent = `${w} × ${h} px · ${kb} KB`;
-        studioMeta.textContent = `Ready to download (${kb} KB). Adjust quality slider to hit exact KB limit.`;
+    const preset = PRESETS[presetSelect.value] || null;
+    const q = Math.min(1, Math.max(0.15, parseInt(qualityRange.value, 10) / 100));
+
+    const finish = (blob, usedQ) => {
+      if (!blob) return;
+      lastBlob = blob;
+      const kb = blob.size / 1024;
+      const kbText = kb.toFixed(1);
+      studioOutputChip.textContent = `${w} × ${h} px · ${kbText} KB`;
+      studioMeta.classList.remove('preset-status-ok', 'preset-status-warn');
+
+      if (autoFit && usedQ !== q) {
+        const pct = Math.round(usedQ * 100);
+        qualityRange.value = pct;
+        qualityVal.textContent = pct + '%';
       }
-    }, mime, q);
+
+      if (preset) {
+        if (kb >= preset.minKB && kb <= preset.maxKB) {
+          studioMeta.textContent = `✓ Matches ${preset.name} (${kbText} KB inside ${preset.minKB}–${preset.maxKB} KB).`;
+          studioMeta.classList.add('preset-status-ok');
+        } else if (kb < preset.minKB) {
+          studioMeta.textContent = `Output is ${kbText} KB (below ${preset.minKB} KB minimum). Increase quality or use PNG if allowed.`;
+          studioMeta.classList.add('preset-status-warn');
+        } else {
+          studioMeta.textContent = `Output is ${kbText} KB (above ${preset.maxKB} KB limit). Lower the quality slider.`;
+          studioMeta.classList.add('preset-status-warn');
+        }
+      } else {
+        studioMeta.textContent = `Ready to download (${kbText} KB).`;
+      }
+    };
+
+    if (autoFit && preset) {
+      encodeWithinPreset(studioCanvas, mime, q, preset, finish);
+    } else {
+      studioCanvas.toBlob(blob => finish(blob, q), mime, q);
+    }
   }
 
   bindDropzone(studioDropzone, studioFile, file => {
@@ -183,54 +306,62 @@
       studioDzFilled.hidden = false;
       studioFileName.textContent = f.name;
       studioFileMeta.textContent = `${img.naturalWidth} × ${img.naturalHeight} px · ${(f.size / 1024).toFixed(0)} KB`;
-      renderStudio();
+      renderStudio(true);
     }, msg => { studioMeta.textContent = msg; });
   });
 
   presetSelect.addEventListener('change', () => {
-    const p = presets[presetSelect.value];
+    updatePresetCard();
+    const p = PRESETS[presetSelect.value];
     if (p) {
-      outWidth.value = p[0];
-      outHeight.value = p[1];
-      qualityRange.value = p[2];
-      qualityVal.textContent = p[2] + '%';
-      renderStudio();
+      outWidth.value = p.w;
+      outHeight.value = p.h;
+      formatSelect.value = p.fmt || 'image/jpeg';
+      qualityRange.value = p.q;
+      qualityVal.textContent = p.q + '%';
+      signWhitener.checked = Boolean(p.whiten);
+      renderStudio(true);
     }
   });
 
   [formatSelect, outWidth, outHeight, signWhitener, addBorder, stampName, stampDop].forEach(el => {
-    el.addEventListener('input', renderStudio);
-    el.addEventListener('change', renderStudio);
+    el.addEventListener('input', () => renderStudio(false));
+    el.addEventListener('change', () => renderStudio(false));
   });
 
   qualityRange.addEventListener('input', () => {
     qualityVal.textContent = qualityRange.value + '%';
-    renderStudio();
+    renderStudio(false);
   });
 
   brightRange.addEventListener('input', () => {
     brightVal.textContent = brightRange.value + '%';
-    renderStudio();
+    renderStudio(false);
   });
 
   downloadStudioBtn.addEventListener('click', () => {
     if (!studioImg) return;
     const mime = formatSelect.value;
-    const q = Math.min(1, Math.max(0.1, parseInt(qualityRange.value, 10) / 100));
-    studioCanvas.toBlob(blob => {
-      if (!blob) return;
-      const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
-      downloadBlob(blob, `parikshakit-${outWidth.value}x${outHeight.value}.${ext}`);
-    }, mime, q);
+    const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
+    const prefix = presetSelect.value !== 'custom' ? presetSelect.value : 'parikshakit';
+    const filename = `${prefix}-${outWidth.value}x${outHeight.value}.${ext}`;
+    if (lastBlob) {
+      downloadBlob(lastBlob, filename);
+      return;
+    }
+    const q = Math.min(1, Math.max(0.15, parseInt(qualityRange.value, 10) / 100));
+    studioCanvas.toBlob(blob => blob && downloadBlob(blob, filename), mime, q);
   });
 
   resetStudioBtn.addEventListener('click', () => {
     studioImg = null;
+    lastBlob = null;
     studioFile.value = '';
     studioDropzone.classList.remove('has-file');
     studioDzEmpty.hidden = false;
     studioDzFilled.hidden = true;
     presetSelect.value = 'custom';
+    updatePresetCard();
     outWidth.value = 350;
     outHeight.value = 450;
     qualityRange.value = 85;
@@ -245,6 +376,7 @@
     studioCanvas.height = 450;
     drawPlaceholder(studioCanvas, 'No image selected', 'Upload a photo or signature on the left');
     studioOutputChip.textContent = '— × — px · — KB';
+    studioMeta.classList.remove('preset-status-ok', 'preset-status-warn');
     studioMeta.textContent = 'Upload a photo or signature to begin.';
     downloadStudioBtn.disabled = true;
   });

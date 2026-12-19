@@ -722,3 +722,45 @@ canvas {
   font-size: 0.78rem;
   color: var(--text-muted);
 }
+
+
+/* Preset Spec Banner */
+.preset-spec-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  font-size: 0.78rem;
+}
+.preset-spec-card[hidden] { display: none; }
+.preset-spec-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.preset-spec-title {
+  font-weight: 700;
+  color: var(--text);
+}
+.preset-spec-pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid #a7f3d0;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+.preset-spec-note {
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+.preset-status-ok { color: var(--accent) !important; font-weight: 600; }
+.preset-status-warn { color: #b45309 !important; font-weight: 600; }
