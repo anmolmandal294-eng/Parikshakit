@@ -1147,7 +1147,24 @@
   }
   updateTriggerLabel();
 
-  // ---- TAB 2: A4 SHEET (Official cm sizes @ 150 DPI, No-Stretch, BG Remover, Studio Sync) ----
+  // ---- TAB 2: MULTI-SIZE PRINT SHEET MAKER (All India CSC, Photo Lab, A6-A1, Office) ----
+  const PAPER_SIZES = [
+    { id: '4x6',    name: '4 × 6 in (4R)',     wMm: 101.6, hMm: 152.4, inLabel: '4 × 6 in',     cat: 'CSC',       tag: 'CSC #1',     tagClass: 'csc',    use: 'Most popular CSC glossy sheet' },
+    { id: 'A4',     name: 'A4 Sheet',          wMm: 210,   hMm: 297,   inLabel: '8.3 × 11.7 in',cat: 'CSC',       tag: 'CSC #1',     tagClass: 'csc',    use: 'Standard office & bulk photo sheet' },
+    { id: '5x7',    name: '5 × 7 in (5R)',     wMm: 127,   hMm: 177.8, inLabel: '5 × 7 in',     cat: 'Photo Lab', tag: 'Studio',     tagClass: 'lab',    use: 'Studio portrait & passport sets' },
+    { id: '6x8',    name: '6 × 8 in (6R)',     wMm: 152.4, hMm: 203.2, inLabel: '6 × 8 in',     cat: 'Photo Lab', tag: 'Lab',        tagClass: 'lab',    use: 'Medium album & multi-copy sheet' },
+    { id: '8x10',   name: '8 × 10 in (8R)',    wMm: 203.2, hMm: 254,   inLabel: '8 × 10 in',    cat: 'Photo Lab', tag: 'Frame',      tagClass: 'lab',    use: 'Framed photo & family sheet' },
+    { id: '8x12',   name: '8 × 12 in (S8R)',   wMm: 203.2, hMm: 304.8, inLabel: '8 × 12 in',    cat: 'Photo Lab', tag: 'Wide Lab',   tagClass: 'lab',    use: 'Wide lab sheet / glossy board' },
+    { id: '10x12',  name: '10 × 12 in (10R)',  wMm: 254,   hMm: 304.8, inLabel: '10 × 12 in',   cat: 'Photo Lab', tag: 'Large',      tagClass: 'lab',    use: 'Large frame & studio print' },
+    { id: 'A6',     name: 'A6 Postcard',       wMm: 105,   hMm: 148,   inLabel: '4.1 × 5.8 in', cat: 'A-Series',  tag: 'A-Series',   tagClass: 'a',      use: 'Compact 4–8 photo print card' },
+    { id: 'A5',     name: 'A5 Half-A4',        wMm: 148,   hMm: 210,   inLabel: '5.8 × 8.3 in', cat: 'A-Series',  tag: 'A-Series',   tagClass: 'a',      use: 'Half A4 sheet for quick copies' },
+    { id: 'A3',     name: 'A3 Bulk / Poster',  wMm: 297,   hMm: 420,   inLabel: '11.7 × 16.5 in',cat: 'A-Series', tag: 'Bulk Print', tagClass: 'a',      use: 'Double A4 — coaching & bulk CSC' },
+    { id: 'A2',     name: 'A2 Large Studio',   wMm: 420,   hMm: 594,   inLabel: '16.5 × 23.4 in',cat: 'A-Series', tag: 'Studio',     tagClass: 'a',      use: 'Large format photo lab sheet' },
+    { id: 'A1',     name: 'A1 Plotter Sheet',  wMm: 594,   hMm: 841,   inLabel: '23.4 × 33.1 in',cat: 'A-Series', tag: 'Plotter',    tagClass: 'a',      use: 'Ultra-large banner / plotter sheet' },
+    { id: 'Letter', name: 'US Letter',         wMm: 215.9, hMm: 279.4, inLabel: '8.5 × 11 in',  cat: 'Office',    tag: 'Office',     tagClass: 'office', use: 'Standard US/inkjet office tray' },
+    { id: 'Legal',  name: 'Legal Sheet',       wMm: 215.9, hMm: 355.6, inLabel: '8.5 × 14 in',  cat: 'Office',    tag: 'Office',     tagClass: 'office', use: 'Long legal/govt office sheet' }
+  ];
+
   const a4Dropzone = document.getElementById('a4Dropzone');
   const a4File = document.getElementById('a4File');
   const a4DzEmpty = document.getElementById('a4DzEmpty');
@@ -1169,13 +1186,158 @@
   const a4Canvas = document.getElementById('a4Canvas');
   const a4Meta = document.getElementById('a4Meta');
   const downloadA4Btn = document.getElementById('downloadA4Btn');
+  const printA4Btn = document.getElementById('printA4Btn');
 
+  // Paper picker refs
+  const paperPickerTrigger = document.getElementById('paperPickerTrigger');
+  const paperModal = document.getElementById('paperModal');
+  const paperModalCloseBtn = document.getElementById('paperModalCloseBtn');
+  const paperCatChips = document.getElementById('paperCatChips');
+  const paperCardsGrid = document.getElementById('paperCardsGrid');
+  const pscMiniPaper = document.getElementById('pscMiniPaper');
+  const pscName = document.getElementById('pscName');
+  const pscBadge = document.getElementById('pscBadge');
+  const pscMeta = document.getElementById('pscMeta');
+  const orientPortraitBtn = document.getElementById('orientPortraitBtn');
+  const orientLandscapeBtn = document.getElementById('orientLandscapeBtn');
+  const a4PreviewTitle = document.getElementById('a4PreviewTitle');
+
+  let selectedPaper = PAPER_SIZES[1]; // Default A4
+  let paperOrient = 'portrait';
+  let paperActiveCat = 'All';
   let a4Img = null;
   let a4BgColor = '#ffffff';
-  const A4_DPI = 150;
-  const CM_TO_PX = A4_DPI / 2.54; // ~59.055 px per cm (A4 = 1240 x 1754 px)
+
+  function getSheetDimsMm(paper, orient) {
+    const w = orient === 'landscape' ? Math.max(paper.wMm, paper.hMm) : Math.min(paper.wMm, paper.hMm);
+    const h = orient === 'landscape' ? Math.min(paper.wMm, paper.hMm) : Math.max(paper.wMm, paper.hMm);
+    return { wMm: w, hMm: h };
+  }
+
+  function calcMaxFitCount(paper, orient, photoSizeStr) {
+    const { wMm, hMm } = getSheetDimsMm(paper, orient);
+    const [pWcm, pHcm] = (photoSizeStr || '3.5x4.5').split('x').map(Number);
+    const pWmm = pWcm * 10;
+    const pHmm = pHcm * 10;
+    const margin = paper.wMm < 130 ? 4 : 8;
+    const gap = paper.wMm < 130 ? 2.5 : 3.5;
+    const cols = Math.max(1, Math.floor((wMm - margin * 2 + gap) / (pWmm + gap)));
+    const rows = Math.max(1, Math.floor((hMm - margin * 2 + gap) / (pHmm + gap)));
+    return { cols, rows, max: cols * rows };
+  }
+
+  function updatePaperSelectorCard() {
+    if (!pscName) return;
+    const { wMm, hMm } = getSheetDimsMm(selectedPaper, paperOrient);
+    const fit = calcMaxFitCount(selectedPaper, paperOrient, a4PhotoSize ? a4PhotoSize.value : '3.5x4.5');
+    pscName.textContent = `${selectedPaper.name} (${Math.round(wMm)} × ${Math.round(hMm)} mm)`;
+    pscBadge.textContent = selectedPaper.tag;
+    pscMeta.textContent = `${selectedPaper.inLabel} · ${paperOrient === 'portrait' ? 'Portrait' : 'Landscape'} · Up to ${fit.max} photos`;
+    if (a4PreviewTitle) a4PreviewTitle.textContent = `${selectedPaper.name} Preview`;
+    if (pscMiniPaper) {
+      const ratio = wMm / hMm;
+      const box = 30;
+      if (ratio >= 1) {
+        pscMiniPaper.style.width = box + 'px';
+        pscMiniPaper.style.height = Math.max(14, Math.round(box / ratio)) + 'px';
+      } else {
+        pscMiniPaper.style.height = box + 'px';
+        pscMiniPaper.style.width = Math.max(14, Math.round(box * ratio)) + 'px';
+      }
+    }
+  }
+
+  function renderPaperCards() {
+    if (!paperCardsGrid) return;
+    const pSize = a4PhotoSize ? a4PhotoSize.value : '3.5x4.5';
+    const filtered = PAPER_SIZES.filter(p => {
+      if (paperActiveCat === 'All') return true;
+      if (paperActiveCat === 'CSC') return p.cat === 'CSC' || p.id === '5x7' || p.id === 'A3';
+      return p.cat === paperActiveCat;
+    });
+    paperCardsGrid.innerHTML = filtered.map(p => {
+      const { wMm, hMm } = getSheetDimsMm(p, paperOrient);
+      const fit = calcMaxFitCount(p, paperOrient, pSize);
+      const maxDim = Math.max(wMm, hMm);
+      const scale = 42 / maxDim;
+      const rw = Math.max(18, Math.round(wMm * scale));
+      const rh = Math.max(18, Math.round(hMm * scale));
+      return `
+        <button type="button" class="paper-card ${p.id === selectedPaper.id ? 'selected' : ''}" data-paper="${p.id}">
+          <div class="pc-stage">
+            <span class="pc-tag ${p.tagClass}">${p.tag}</span>
+            <div class="pc-rect" style="width:${rw}px;height:${rh}px;">${p.id}</div>
+          </div>
+          <div class="pc-title">${p.name}</div>
+          <div class="pc-dims">${Math.round(wMm)} × ${Math.round(hMm)} mm<br>${p.inLabel}</div>
+          <span class="pc-fit">Up to ${fit.max} photos</span>
+        </button>
+      `;
+    }).join('');
+    paperCardsGrid.querySelectorAll('.paper-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const found = PAPER_SIZES.find(x => x.id === card.dataset.paper);
+        if (!found) return;
+        selectedPaper = found;
+        updatePaperSelectorCard();
+        closePaperModal();
+        if (a4Img) renderA4();
+        else {
+          const { wMm, hMm } = getSheetDimsMm(selectedPaper, paperOrient);
+          const dpi = Math.max(wMm, hMm) > 450 ? 96 : Math.max(wMm, hMm) > 320 ? 120 : 150;
+          a4Canvas.width = Math.round(wMm * dpi / 25.4);
+          a4Canvas.height = Math.round(hMm * dpi / 25.4);
+          drawPlaceholder(a4Canvas, `${selectedPaper.name} (${Math.round(wMm)}×${Math.round(hMm)} mm)`, 'Upload a photo or import from Studio');
+          if (a4OutputChip) a4OutputChip.textContent = `${Math.round(wMm)} × ${Math.round(hMm)} mm · ${paperOrient}`;
+        }
+      });
+    });
+  }
+
+  function openPaperModal() {
+    if (!paperModal) return;
+    paperModal.hidden = false;
+    paperPickerTrigger.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+    renderPaperCards();
+  }
+  function closePaperModal() {
+    if (!paperModal) return;
+    paperModal.hidden = true;
+    paperPickerTrigger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+
+  if (paperPickerTrigger) paperPickerTrigger.addEventListener('click', openPaperModal);
+  if (paperModalCloseBtn) paperModalCloseBtn.addEventListener('click', closePaperModal);
+  if (paperModal) {
+    paperModal.addEventListener('click', e => {
+      if (e.target === paperModal) closePaperModal();
+    });
+  }
+  if (paperCatChips) {
+    paperCatChips.querySelectorAll('.pchip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        paperCatChips.querySelectorAll('.pchip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        paperActiveCat = chip.dataset.pcat;
+        renderPaperCards();
+      });
+    });
+  }
+  [orientPortraitBtn, orientLandscapeBtn].forEach(btn => {
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      paperOrient = btn.dataset.orient;
+      orientPortraitBtn.classList.toggle('active', paperOrient === 'portrait');
+      orientLandscapeBtn.classList.toggle('active', paperOrient === 'landscape');
+      updatePaperSelectorCard();
+      if (a4Img) renderA4();
+    });
+  });
 
   drawPlaceholder(a4Canvas, 'A4 Sheet Preview', 'Upload a photo or import from Studio');
+  updatePaperSelectorCard();
 
   function syncA4BgState() {
     if (!a4BgControls || !a4BgRemoveToggle) return;
@@ -1230,14 +1392,18 @@
       return;
     }
 
+    const { wMm, hMm } = getSheetDimsMm(selectedPaper, paperOrient);
+    // Use crisp DPI capped cleanly for mobile canvas memory (150 DPI for small/A4, 120 for A3/A2, 96 for A1)
+    const dpi = Math.max(wMm, hMm) > 450 ? 96 : Math.max(wMm, hMm) > 320 ? 120 : 150;
+    const mmToPx = dpi / 25.4;
+
     const sizeStr = a4PhotoSize ? a4PhotoSize.value : '3.5x4.5';
     const [wCm, hCm] = sizeStr.split('x').map(Number);
-    const cellW = Math.round(wCm * CM_TO_PX);
-    const cellH = Math.round(hCm * CM_TO_PX);
-    const copies = parseInt(a4Copies.value, 10) || 12;
+    const cellW = Math.round(wCm * 10 * mmToPx);
+    const cellH = Math.round(hCm * 10 * mmToPx);
     const mode = a4FitMode ? a4FitMode.value : 'cover';
 
-    // Prepare single processed passport tile on an offscreen canvas (so bg remover runs once, super fast!)
+    // Build single processed passport tile once
     const tile = document.createElement('canvas');
     tile.width = cellW;
     tile.height = cellH;
@@ -1266,7 +1432,7 @@
       if (lastA4AiMask && lastA4MaskKey === a4Key) {
         compositeWithAiMask(tctx, srcTile, lastA4AiMask, a4BgColor, 16);
       } else {
-        setAiStatus('Removing A4 background with AI...');
+        setAiStatus('Removing sheet background with AI...');
         runAiSegmentation(srcTile).then(mask => {
           if (mask) {
             lastA4AiMask = mask;
@@ -1282,27 +1448,31 @@
       }
     }
 
-    // Draw full A4 page (1240 x 1754 px @ 150 DPI)
-    const A4_W = 1240;
-    const A4_H = 1754;
-    a4Canvas.width = A4_W;
-    a4Canvas.height = A4_H;
+    // Draw full selected paper sheet
+    const sheetW = Math.round(wMm * mmToPx);
+    const sheetH = Math.round(hMm * mmToPx);
+    a4Canvas.width = sheetW;
+    a4Canvas.height = sheetH;
     const ctx = a4Canvas.getContext('2d');
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, A4_W, A4_H);
+    ctx.fillRect(0, 0, sheetW, sheetH);
 
-    const marginX = 48;
-    const marginY = 52;
-    const gap = 22;
-    const maxCols = Math.max(1, Math.floor((A4_W - marginX * 2 + gap) / (cellW + gap)));
-    const maxRows = Math.max(1, Math.floor((A4_H - marginY * 2 + gap) / (cellH + gap)));
+    const marginMm = selectedPaper.wMm < 130 ? 4 : 8;
+    const gapMm = selectedPaper.wMm < 130 ? 2.5 : 3.5;
+    const marginX = Math.round(marginMm * mmToPx);
+    const marginY = Math.round(marginMm * mmToPx);
+    const gap = Math.round(gapMm * mmToPx);
+
+    const maxCols = Math.max(1, Math.floor((sheetW - marginX * 2 + gap) / (cellW + gap)));
+    const maxRows = Math.max(1, Math.floor((sheetH - marginY * 2 + gap) / (cellH + gap)));
     const maxFit = maxCols * maxRows;
-    const actualCopies = Math.min(copies, maxFit);
+    const reqVal = a4Copies ? a4Copies.value : '12';
+    const desired = reqVal === 'max' ? maxFit : (parseInt(reqVal, 10) || 12);
+    const actualCopies = Math.min(desired, maxFit);
     const cols = Math.min(maxCols, actualCopies);
-    const rows = Math.ceil(actualCopies / cols);
 
     const totalGridW = cols * cellW + (cols - 1) * gap;
-    const startX = Math.max(marginX, Math.round((A4_W - totalGridW) / 2));
+    const startX = Math.max(marginX, Math.round((sheetW - totalGridW) / 2));
 
     for (let i = 0; i < actualCopies; i++) {
       const r = Math.floor(i / cols);
@@ -1312,19 +1482,19 @@
       ctx.drawImage(tile, x, y);
       ctx.save();
       ctx.strokeStyle = '#94a3b8';
-      ctx.setLineDash([7, 5]);
-      ctx.lineWidth = 1.5;
+      ctx.setLineDash([Math.max(4, Math.round(1.2 * mmToPx)), Math.max(3, Math.round(0.9 * mmToPx))]);
+      ctx.lineWidth = Math.max(1, Math.round(0.25 * mmToPx));
       ctx.strokeRect(x, y, cellW, cellH);
       ctx.restore();
     }
 
     downloadA4Btn.disabled = false;
+    if (printA4Btn) printA4Btn.disabled = false;
     if (a4OutputChip) {
-      a4OutputChip.textContent = `${wCm}×${hCm} cm · ${actualCopies} copies · A4`;
+      a4OutputChip.textContent = `${selectedPaper.id} (${Math.round(wMm)}×${Math.round(hMm)} mm) · ${actualCopies} copies · ${dpi} DPI`;
     }
-    a4Meta.textContent = actualCopies < copies
-      ? `Fit ${actualCopies} copies of ${wCm}×${hCm} cm on one A4 page (max for this size).`
-      : `A4 sheet ready: ${actualCopies} exact ${wCm}×${hCm} cm copies with cut guides.`;
+    a4Meta.textContent = `${selectedPaper.name} (${paperOrient}): ${actualCopies} exact ${wCm}×${hCm} cm copies ready to print or download.`;
+    updatePaperSelectorCard();
   }
 
   bindDropzone(a4Dropzone, a4File, file => {
@@ -1364,12 +1534,45 @@
   }
 
   [a4PhotoSize, a4Copies, a4FitMode].forEach(el => {
-    if (el) el.addEventListener('change', () => { if (a4Img) renderA4(); });
+    if (el) el.addEventListener('change', () => {
+      updatePaperSelectorCard();
+      if (a4Img) renderA4();
+    });
   });
   document.getElementById('generateA4Btn').addEventListener('click', renderA4);
   downloadA4Btn.addEventListener('click', () => {
-    a4Canvas.toBlob(blob => blob && downloadBlob(blob, 'parikshakit-a4-sheet.jpg'), 'image/jpeg', 0.94);
+    const safeId = selectedPaper.id.toLowerCase();
+    a4Canvas.toBlob(blob => blob && downloadBlob(blob, `parikshakit-${safeId}-sheet.jpg`), 'image/jpeg', 0.94);
   });
+
+  // Dynamic @page size injection so connected printer automatically matches selected paper!
+  function setDynamicPrintPageSize(wMm, hMm) {
+    let styleEl = document.getElementById('pkDynamicPageStyle');
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = 'pkDynamicPageStyle';
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = `@media print { @page { size: ${wMm}mm ${hMm}mm; margin: 0mm; } }`;
+  }
+
+  if (printA4Btn) {
+    printA4Btn.addEventListener('click', () => {
+      if (!a4Img) {
+        a4Meta.textContent = 'Pehle photo upload karein ya Studio se import karein.';
+        return;
+      }
+      const { wMm, hMm } = getSheetDimsMm(selectedPaper, paperOrient);
+      setDynamicPrintPageSize(wMm, hMm);
+      document.body.classList.add('printing-a4');
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => {
+          document.body.classList.remove('printing-a4');
+        }, 600);
+      }, 60);
+    });
+  }
 
   // ---- TAB 3: MERGE ----
   const mergePhotoDropzone = document.getElementById('mergePhotoDropzone');
@@ -1693,6 +1896,7 @@
       omrSheet.querySelectorAll('.omr-bubble.filled').forEach(b => b.classList.remove('filled'));
     });
     document.getElementById('omrPrintBtn').addEventListener('click', () => {
+      document.body.classList.remove('printing-a4');
       window.print();
     });
 

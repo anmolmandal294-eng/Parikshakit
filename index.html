@@ -80,7 +80,7 @@
         </button>
         <button class="nav-btn" data-tab="a4" role="tab" aria-selected="false" type="button">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-          <span>A4 Sheet</span>
+          <span>Print Sheet</span>
         </button>
         <button class="nav-btn" data-tab="merge" role="tab" aria-selected="false" type="button">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
@@ -402,8 +402,8 @@
     <section id="panel-a4" class="panel" role="tabpanel">
       <div class="section-intro">
         <div>
-          <h1>A4 Photo Sheet Maker</h1>
-          <p>Exact 3.5×4.5 cm (official passport ratio) print-ready A4 sheets with background colour &amp; cut guides.</p>
+          <h1>Multi-Size Photo Print Sheet Maker</h1>
+          <p>All India CSC, Photo Lab &amp; Office paper sizes (4×6, 5×7, A6–A1, Letter, Legal) — exact official mm/cm ratio &amp; instant print.</p>
         </div>
       </div>
 
@@ -436,6 +436,34 @@
           </div>
 
           <div class="control-group">
+            <span class="group-title">Choose Print Paper Size (CSC &amp; Studio)</span>
+            <button type="button" class="paper-selector-card" id="paperPickerTrigger" aria-haspopup="dialog" aria-expanded="false">
+              <div class="psc-visual">
+                <div class="psc-mini-paper" id="pscMiniPaper" style="width:28px;height:40px;"></div>
+              </div>
+              <div class="psc-info">
+                <div class="psc-title-row">
+                  <span class="psc-name" id="pscName">A4 Sheet (210 × 297 mm)</span>
+                  <span class="psc-badge" id="pscBadge">CSC #1</span>
+                </div>
+                <span class="psc-meta" id="pscMeta">8.3 × 11.7 in · Portrait · Up to 30 photos</span>
+              </div>
+              <span class="psc-action">Change</span>
+            </button>
+
+            <div class="orient-toggle" role="group" aria-label="Paper orientation">
+              <button type="button" class="orient-btn active" id="orientPortraitBtn" data-orient="portrait">
+                <svg viewBox="0 0 16 20" width="12" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="1" width="12" height="18" rx="1.5"/></svg>
+                <span>Portrait</span>
+              </button>
+              <button type="button" class="orient-btn" id="orientLandscapeBtn" data-orient="landscape">
+                <svg viewBox="0 0 20 16" width="14" height="12" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="2" width="18" height="12" rx="1.5"/></svg>
+                <span>Landscape</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="control-group">
             <span class="group-title">Official Photo Size &amp; Copies</span>
             <div class="grid-2col">
               <div class="field">
@@ -449,12 +477,17 @@
               <div class="field">
                 <label for="a4Copies">Copies per A4 Page</label>
                 <select id="a4Copies">
+                  <option value="4">4 Copies</option>
                   <option value="6">6 Copies</option>
                   <option value="8">8 Copies</option>
                   <option value="12" selected>12 Copies</option>
                   <option value="16">16 Copies</option>
                   <option value="20">20 Copies</option>
                   <option value="25">25 Copies</option>
+                  <option value="30">30 Copies</option>
+                  <option value="40">40 Copies</option>
+                  <option value="60">60 Copies</option>
+                  <option value="max">Auto Max Fit</option>
                 </select>
               </div>
             </div>
@@ -503,14 +536,21 @@
 
           <div class="action-bar">
             <button id="generateA4Btn" class="btn btn-secondary" type="button">Update Sheet</button>
-            <button id="downloadA4Btn" class="btn btn-primary btn-grow" type="button" disabled>Download A4 JPG</button>
+            <button id="downloadA4Btn" class="btn btn-primary btn-grow" type="button" disabled>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span id="dlSheetLbl">Download JPG</span>
+            </button>
+            <button id="printA4Btn" class="btn btn-secondary" type="button" disabled title="Select connected printer &amp; print A4 high quality">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span id="printSheetLbl">Print Sheet</span>
+            </button>
           </div>
           <p class="helper-note" id="a4Meta">Upload a photo or tap "Use Processed Photo from Studio".</p>
         </div>
 
         <div class="card preview-panel">
           <div class="preview-toolbar">
-            <span class="preview-label">A4 Print Preview</span>
+            <span class="preview-label" id="a4PreviewTitle">Print Sheet Preview</span>
             <span class="output-chip" id="a4OutputChip">210 × 297 mm · 150 DPI</span>
           </div>
           <div class="canvas-stage">
@@ -964,6 +1004,31 @@
       </div>
 
       <div class="picker-list" id="omrTplList"></div>
+    </div>
+  </div>
+
+  <!-- VIBRANT MULTI-SIZE PAPER PICKER MODAL (CSC / Photo Lab / A-Series / Office) -->
+  <div class="picker-backdrop paper-picker-backdrop" id="paperModal" hidden role="dialog" aria-modal="true" aria-labelledby="paperModalTitle">
+    <div class="paper-modal-sheet">
+      <div class="paper-modal-header">
+        <div>
+          <h2 id="paperModalTitle">Select Print Paper Size</h2>
+          <p class="paper-modal-sub">All India CSC Stores, Photo Studios &amp; Official Print Sheets</p>
+        </div>
+        <button type="button" class="paper-modal-close" id="paperModalCloseBtn" aria-label="Close paper picker">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="paper-cat-chips" id="paperCatChips" role="tablist" aria-label="Filter paper category">
+        <button type="button" class="pchip active" data-pcat="All">All Papers</button>
+        <button type="button" class="pchip" data-pcat="CSC">CSC Popular</button>
+        <button type="button" class="pchip" data-pcat="A-Series">A-Series (A6–A1)</button>
+        <button type="button" class="pchip" data-pcat="Photo Lab">Photo Lab (R-Series)</button>
+        <button type="button" class="pchip" data-pcat="Office">Office (Letter/Legal)</button>
+      </div>
+
+      <div class="paper-cards-grid" id="paperCardsGrid"></div>
     </div>
   </div>
 
