@@ -2060,6 +2060,514 @@
     meta.textContent = `Exact age calculated as of ${cutVal}.`;
   });
 
+
+  // ---- TAB 5: RESUME & BIODATA STUDIO ----
+  const CV_TEMPLATES = [
+    // Resume templates
+    { id: 'res_teacher', mode: 'resume', name: 'Teacher / Academic Resume', badge: 'TEACHER', tagClass: 'csc', accent: '#1d4ed8', desc: 'School & college teaching — highlights qualification, subjects & skills.' },
+    { id: 'res_corp',    mode: 'resume', name: 'Private Job / Corporate', badge: 'CORPORATE', tagClass: 'a', accent: '#0f172a', desc: 'Two-column modern sidebar layout for office, bank & sales jobs.' },
+    { id: 'res_fresher', mode: 'resume', name: 'Fresher / Student Resume', badge: 'FRESHER', tagClass: 'lab', accent: '#047857', desc: 'Clean education-first ATS-friendly design for first-time job seekers.' },
+    { id: 'res_tech',    mode: 'resume', name: 'Technical / Developer CV', badge: 'TECH / IT', tagClass: 'a', accent: '#6d28d9', desc: 'Highlights skills chips, certifications, projects & GitHub links.' },
+    { id: 'res_govt',    mode: 'resume', name: 'Government / Offline Form', badge: 'GOVT B&W', tagClass: 'office', accent: '#111827', desc: 'Classic black-and-white serif layout ideal for offline applications.' },
+    // Biodata templates
+    { id: 'bio_trad',    mode: 'biodata', name: 'Marriage — Traditional Royal', badge: 'SHADI ROYAL', tagClass: 'lab', accent: '#9f1239', desc: 'Double gold-maroon border with auspicious header & family details.' },
+    { id: 'bio_mod',     mode: 'biodata', name: 'Marriage — Modern Minimal', badge: 'MODERN', tagClass: 'a', accent: '#047857', desc: 'Clean card-based layout with gradient banner & crisp portrait frame.' },
+    { id: 'bio_gen',     mode: 'biodata', name: 'General / Personal Biodata', badge: 'PERSONAL', tagClass: 'office', accent: '#1d4ed8', desc: 'Simple clean personal biodata for school, college & local forms.' }
+  ];
+
+  const cvLayout = document.getElementById('cvLayout');
+  if (cvLayout) {
+    let cvMode = 'resume';
+    let activeCvTpl = CV_TEMPLATES[0];
+    let cvAccent = activeCvTpl.accent;
+    let cvPhotoDataUrl = '';
+    let cvScale = 1;
+
+    const cvModeResumeBtn = document.getElementById('cvModeResumeBtn');
+    const cvModeBioBtn = document.getElementById('cvModeBioBtn');
+    const cvResumeForm = document.getElementById('cvResumeForm');
+    const cvBiodataForm = document.getElementById('cvBiodataForm');
+    const cvTplGroupTitle = document.getElementById('cvTplGroupTitle');
+    const cvTplTrigger = document.getElementById('cvTplTrigger');
+    const cvTplName = document.getElementById('cvTplName');
+    const cvTplBadge = document.getElementById('cvTplBadge');
+    const cvTplSub = document.getElementById('cvTplSub');
+    const cvMiniDoc = document.getElementById('cvMiniDoc');
+    const cvTplModal = document.getElementById('cvTplModal');
+    const cvTplCloseBtn = document.getElementById('cvTplCloseBtn');
+    const cvTplCardsGrid = document.getElementById('cvTplCardsGrid');
+    const cvTplModalTitle = document.getElementById('cvTplModalTitle');
+    const cvPreviewLabel = document.getElementById('cvPreviewLabel');
+    const cvStatsChip = document.getElementById('cvStatsChip');
+    const cvSheet = document.getElementById('cvSheet');
+    const cvStage = document.getElementById('cvStage');
+    const cvZoomFrame = document.getElementById('cvZoomFrame');
+    const cvZoomOut = document.getElementById('cvZoomOut');
+    const cvZoomIn = document.getElementById('cvZoomIn');
+    const cvZoomFit = document.getElementById('cvZoomFit');
+    const cvZoomVal = document.getElementById('cvZoomVal');
+    const cvViewEditBtn = document.getElementById('cvViewEditBtn');
+    const cvViewPreviewBtn = document.getElementById('cvViewPreviewBtn');
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function val(id) {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : '';
+    }
+    function lines(id) {
+      return val(id).split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    }
+
+    function applyCvScale(scale, label) {
+      cvScale = Math.min(1.5, Math.max(0.32, scale));
+      const baseW = 720;
+      const baseH = Math.max(980, cvSheet.scrollHeight || 1018);
+      cvSheet.style.transform = `scale(${cvScale})`;
+      cvZoomFrame.style.width = Math.round(baseW * cvScale) + 'px';
+      cvZoomFrame.style.height = Math.round(baseH * cvScale) + 'px';
+      cvZoomVal.textContent = label || (Math.round(cvScale * 100) + '%');
+    }
+
+    function fitCvToStage() {
+      const availW = (cvStage.clientWidth || window.innerWidth) - 24;
+      const target = availW < 720 ? Math.max(0.32, availW / 720) : 1;
+      applyCvScale(target, target < 0.99 ? 'Fit' : '100%');
+      cvStage.scrollLeft = 0;
+    }
+
+    function renderResumeHtml() {
+      const name = val('cvFullName') || 'YOUR NAME';
+      const role = val('cvRoleTitle');
+      const phone = val('cvPhone');
+      const email = val('cvEmail');
+      const dob = val('cvDob');
+      const father = val('cvFather');
+      const addr = val('cvAddress');
+      const links = val('cvLinks');
+      const obj = val('cvObjective');
+      const eduLines = lines('cvEducation');
+      const skills = val('cvSkills').split(',').map(s => s.trim()).filter(Boolean);
+      const expLines = lines('cvExperience');
+      const certLines = lines('cvCerts');
+      const langs = val('cvLangs');
+      const place = val('cvDeclPlace');
+
+      const photoTag = cvPhotoDataUrl ? `<img src="${cvPhotoDataUrl}" alt="Photo" class="cv-photo" />` : '';
+
+      const eduTable = eduLines.length ? `
+        <table class="cv-edu-table">
+          <thead><tr><th>Qualification</th><th>Board / University</th><th>Year</th><th>Marks</th></tr></thead>
+          <tbody>
+            ${eduLines.map(line => {
+              const parts = line.split('|').map(p => esc(p.trim()));
+              return `<tr><td>${parts[0] || ''}</td><td>${parts[1] || ''}</td><td>${parts[2] || ''}</td><td>${parts[3] || ''}</td></tr>`;
+            }).join('')}
+          </tbody>
+        </table>` : '';
+
+      const declBlock = `
+        <div class="cv-sec" style="margin-top:16px;">
+          <div class="cv-sec-title">Declaration</div>
+          <p class="cv-text">I hereby declare that all the information furnished above is true and correct to the best of my knowledge and belief.</p>
+          <div class="cv-decl-row">
+            <div>${place ? `<strong>Place:</strong> ${esc(place)}<br>` : ''}<strong>Date:</strong> ${new Date().toLocaleDateString('en-IN')}</div>
+            <div class="cv-sig-block">${esc(name)}</div>
+          </div>
+        </div>`;
+
+      // Two-column Corporate / Tech Sidebar layout
+      if (activeCvTpl.id === 'res_corp' || activeCvTpl.id === 'res_tech') {
+        const contactItems = [
+          phone ? `<div>📞 ${esc(phone)}</div>` : '',
+          email ? `<div>✉️ ${esc(email)}</div>` : '',
+          addr ? `<div>📍 ${esc(addr)}</div>` : '',
+          links ? `<div>🔗 ${esc(links)}</div>` : ''
+        ].filter(Boolean).join('');
+        const personalItems = [
+          dob ? `<div><strong>DOB:</strong> ${esc(dob)}</div>` : '',
+          father ? `<div><strong>Father:</strong> ${esc(father)}</div>` : '',
+          langs ? `<div><strong>Languages:</strong> ${esc(langs)}</div>` : ''
+        ].filter(Boolean).join('');
+
+        return `
+          <div class="cv-two-col">
+            <aside class="cv-sidebar">
+              ${photoTag}
+              <div>
+                <h1>${esc(name)}</h1>
+                ${role ? `<div class="cv-role">${esc(role)}</div>` : ''}
+              </div>
+              ${contactItems ? `<div><div class="cv-sb-title">Contact</div><div class="cv-sb-item">${contactItems}</div></div>` : ''}
+              ${skills.length ? `<div><div class="cv-sb-title">Skills</div><div class="cv-chips">${skills.map(s => `<span class="cv-chip">${esc(s)}</span>`).join('')}</div></div>` : ''}
+              ${personalItems ? `<div><div class="cv-sb-title">Personal Info</div><div class="cv-sb-item">${personalItems}</div></div>` : ''}
+            </aside>
+            <div class="cv-main-col">
+              ${obj ? `<div class="cv-sec"><div class="cv-sec-title">Profile Summary</div><p class="cv-text">${esc(obj)}</p></div>` : ''}
+              ${expLines.length ? `<div class="cv-sec"><div class="cv-sec-title">Experience / Teaching</div><ul class="cv-list">${expLines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>` : ''}
+              ${eduTable ? `<div class="cv-sec"><div class="cv-sec-title">Education</div>${eduTable}</div>` : ''}
+              ${certLines.length ? `<div class="cv-sec"><div class="cv-sec-title">${activeCvTpl.id === 'res_tech' ? 'Projects & Certifications' : 'Certifications & Achievements'}</div><ul class="cv-list">${certLines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>` : ''}
+              ${declBlock}
+            </div>
+          </div>`;
+      }
+
+      // Single-column Clean Classic / Teacher / Fresher / Govt B&W layout
+      const contacts = [
+        phone ? `📞 ${esc(phone)}` : '',
+        email ? `✉️ ${esc(email)}` : '',
+        links ? `🔗 ${esc(links)}` : ''
+      ].filter(Boolean).join(' &nbsp;|&nbsp; ');
+
+      const personalRows = [
+        father ? `<tr><td class="bio-k">Father's Name</td><td class="bio-sep">:</td><td>${esc(father)}</td></tr>` : '',
+        dob ? `<tr><td class="bio-k">Date of Birth</td><td class="bio-sep">:</td><td>${esc(dob)}</td></tr>` : '',
+        langs ? `<tr><td class="bio-k">Languages Known</td><td class="bio-sep">:</td><td>${esc(langs)}</td></tr>` : '',
+        addr ? `<tr><td class="bio-k">Address</td><td class="bio-sep">:</td><td>${esc(addr)}</td></tr>` : ''
+      ].filter(Boolean).join('');
+
+      return `
+        <div class="cv-pad">
+          ${activeCvTpl.id === 'res_govt' ? '<div class="cv-govt-title">RESUME</div>' : ''}
+          <div class="cv-head-classic">
+            <div>
+              <h1>${esc(name)}</h1>
+              ${role ? `<div class="cv-role">${esc(role)}</div>` : ''}
+              ${contacts ? `<div class="cv-contact-line">${contacts}</div>` : ''}
+              ${addr ? `<div class="cv-contact-line">📍 ${esc(addr)}</div>` : ''}
+            </div>
+            ${photoTag}
+          </div>
+          ${obj ? `<div class="cv-sec"><div class="cv-sec-title">Career Objective</div><p class="cv-text">${esc(obj)}</p></div>` : ''}
+          ${eduTable ? `<div class="cv-sec"><div class="cv-sec-title">Academic Qualification</div>${eduTable}</div>` : ''}
+          ${expLines.length ? `<div class="cv-sec"><div class="cv-sec-title">${activeCvTpl.id === 'res_teacher' ? 'Teaching / Work Experience' : 'Work Experience'}</div><ul class="cv-list">${expLines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>` : ''}
+          ${skills.length ? `<div class="cv-sec"><div class="cv-sec-title">Key Skills</div><div class="cv-chips">${skills.map(s => `<span class="cv-chip">${esc(s)}</span>`).join('')}</div></div>` : ''}
+          ${certLines.length ? `<div class="cv-sec"><div class="cv-sec-title">Certifications &amp; Training</div><ul class="cv-list">${certLines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>` : ''}
+          ${personalRows ? `<div class="cv-sec"><div class="cv-sec-title">Personal Details</div><table class="bio-kv-table" style="font-size:11.2px;">${personalRows}</table></div>` : ''}
+          ${declBlock}
+        </div>`;
+    }
+
+    function kvRow(label, value) {
+      if (!value) return '';
+      return `<tr><td class="bio-k">${esc(label)}</td><td class="bio-sep">:</td><td>${esc(value)}</td></tr>`;
+    }
+
+    function renderBiodataHtml() {
+      const motto = val('bioTopMotto');
+      const title = val('bioDocTitle') || (activeCvTpl.id === 'bio_gen' ? 'PERSONAL BIODATA' : 'MARRIAGE BIODATA');
+      const name = val('bioName') || 'FULL NAME';
+      const photoTag = cvPhotoDataUrl ? `<img src="${cvPhotoDataUrl}" alt="Photo" class="cv-photo" />` : '';
+
+      const pRows = [
+        kvRow('Full Name', val('bioName')),
+        kvRow('Date of Birth', val('bioDob')),
+        kvRow('Time of Birth', val('bioTob')),
+        kvRow('Place of Birth', val('bioPob')),
+        kvRow('Height', val('bioHeight')),
+        kvRow('Complexion', val('bioComplexion')),
+        kvRow('Religion / Caste', val('bioReligion')),
+        kvRow('Gotra / Rashi', val('bioGotra')),
+        kvRow('Education', val('bioEdu')),
+        kvRow('Occupation / Income', val('bioOcc')),
+        kvRow('Hobbies / About', val('bioAbout'))
+      ].filter(Boolean).join('');
+
+      const fRows = [
+        kvRow("Father's Name", val('bioFather')),
+        kvRow("Father's Occupation", val('bioFatherOcc')),
+        kvRow("Mother's Name", val('bioMother')),
+        kvRow("Mother's Occupation", val('bioMotherOcc')),
+        kvRow('Brother(s)', val('bioBrothers')),
+        kvRow('Sister(s)', val('bioSisters'))
+      ].filter(Boolean).join('');
+
+      const cRows = [
+        kvRow('Contact Number', val('bioPhone')),
+        kvRow('Email ID', val('bioEmail')),
+        kvRow('Address', val('bioAddress'))
+      ].filter(Boolean).join('');
+
+      if (activeCvTpl.id === 'bio_mod') {
+        return `
+          <div class="bio-mod-hdr">
+            <div>
+              ${motto ? `<div style="font-size:12px;opacity:0.9;margin-bottom:4px;">${esc(motto)}</div>` : ''}
+              <h1>${esc(name)}</h1>
+              <p>${esc(title)}${val('bioOcc') ? ' · ' + esc(val('bioOcc')) : ''}</p>
+            </div>
+            ${photoTag}
+          </div>
+          <div class="bio-mod-body">
+            ${pRows ? `<div class="bio-mod-card"><h3>Personal Details</h3><table class="bio-kv-table">${pRows}</table></div>` : ''}
+            ${fRows ? `<div class="bio-mod-card"><h3>Family Background</h3><table class="bio-kv-table">${fRows}</table></div>` : ''}
+            ${cRows ? `<div class="bio-mod-card"><h3>Contact &amp; Address</h3><table class="bio-kv-table">${cRows}</table></div>` : ''}
+          </div>`;
+      }
+
+      if (activeCvTpl.id === 'bio_gen') {
+        return `
+          <div class="cv-pad">
+            <div class="cv-head-classic">
+              <div>
+                <h1>${esc(name)}</h1>
+                <div class="cv-role">${esc(title)}</div>
+              </div>
+              ${photoTag}
+            </div>
+            ${pRows ? `<div class="cv-sec"><div class="cv-sec-title">Personal Information</div><table class="bio-kv-table">${pRows}</table></div>` : ''}
+            ${fRows ? `<div class="cv-sec"><div class="cv-sec-title">Family Details</div><table class="bio-kv-table">${fRows}</table></div>` : ''}
+            ${cRows ? `<div class="cv-sec"><div class="cv-sec-title">Contact Details</div><table class="bio-kv-table">${cRows}</table></div>` : ''}
+          </div>`;
+      }
+
+      // Traditional Royal Marriage Biodata
+      return `
+        <div class="bio-trad-outer">
+          <div class="bio-trad-border">
+            ${motto ? `<div class="bio-motto">${esc(motto)}</div>` : ''}
+            <h1 class="bio-doc-title">${esc(title)}</h1>
+            <div class="bio-head-row">
+              <div style="flex:1;">
+                <div class="bio-trad-sec-title">Personal Details</div>
+                <table class="bio-kv-table">${pRows || kvRow('Full Name', name)}</table>
+              </div>
+              ${photoTag}
+            </div>
+            ${fRows ? `<div class="bio-trad-sec"><div class="bio-trad-sec-title">Family Details</div><table class="bio-kv-table">${fRows}</table></div>` : ''}
+            ${cRows ? `<div class="bio-trad-sec"><div class="bio-trad-sec-title">Contact &amp; Address</div><table class="bio-kv-table">${cRows}</table></div>` : ''}
+          </div>
+        </div>`;
+    }
+
+    function renderCvSheet() {
+      cvSheet.className = 'cv-sheet tpl-' + activeCvTpl.id.replace('res_', '');
+      cvSheet.style.setProperty('--cv-accent', cvAccent);
+      cvMiniDoc.style.borderTopColor = cvAccent;
+      cvTplName.textContent = activeCvTpl.name;
+      cvTplBadge.textContent = activeCvTpl.badge;
+      cvTplSub.textContent = activeCvTpl.desc;
+      cvStatsChip.textContent = `${activeCvTpl.badge} · A4`;
+      cvPreviewLabel.textContent = cvMode === 'resume' ? 'Resume A4 Preview' : 'Biodata A4 Preview';
+      cvSheet.innerHTML = cvMode === 'resume' ? renderResumeHtml() : renderBiodataHtml();
+      applyCvScale(cvScale, cvZoomVal.textContent);
+    }
+
+    function switchCvMode(mode) {
+      cvMode = mode;
+      cvModeResumeBtn.classList.toggle('active', mode === 'resume');
+      cvModeBioBtn.classList.toggle('active', mode === 'biodata');
+      cvModeResumeBtn.setAttribute('aria-selected', mode === 'resume' ? 'true' : 'false');
+      cvModeBioBtn.setAttribute('aria-selected', mode === 'biodata' ? 'true' : 'false');
+      cvResumeForm.hidden = mode !== 'resume';
+      cvBiodataForm.hidden = mode !== 'biodata';
+      cvTplGroupTitle.textContent = mode === 'resume' ? 'Resume Template Preset' : 'Biodata Template Preset';
+      const firstMatch = CV_TEMPLATES.find(t => t.mode === mode);
+      if (firstMatch) {
+        activeCvTpl = firstMatch;
+        cvAccent = firstMatch.accent;
+      }
+      renderCvSheet();
+      setTimeout(fitCvToStage, 40);
+    }
+
+    cvModeResumeBtn.addEventListener('click', () => switchCvMode('resume'));
+    cvModeBioBtn.addEventListener('click', () => switchCvMode('biodata'));
+
+    // Mobile Edit / Preview switch
+    cvViewEditBtn.addEventListener('click', () => {
+      cvLayout.classList.add('mode-edit');
+      cvLayout.classList.remove('mode-preview');
+      cvViewEditBtn.classList.add('active');
+      cvViewPreviewBtn.classList.remove('active');
+    });
+    cvViewPreviewBtn.addEventListener('click', () => {
+      cvLayout.classList.remove('mode-edit');
+      cvLayout.classList.add('mode-preview');
+      cvViewPreviewBtn.classList.add('active');
+      cvViewEditBtn.classList.remove('active');
+      setTimeout(fitCvToStage, 40);
+    });
+
+    // Accent swatches
+    document.querySelectorAll('#cvAccentDots .cv-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        document.querySelectorAll('#cvAccentDots .cv-dot').forEach(d => d.classList.remove('active'));
+        dot.classList.add('active');
+        cvAccent = dot.dataset.accent;
+        renderCvSheet();
+      });
+    });
+
+    // Vibrant Template Picker Modal
+    function renderCvTplModalCards() {
+      const list = CV_TEMPLATES.filter(t => t.mode === cvMode);
+      cvTplModalTitle.textContent = cvMode === 'resume' ? 'Choose Resume Template' : 'Choose Biodata Template';
+      cvTplCardsGrid.innerHTML = list.map(t => `
+        <button type="button" class="paper-card ${t.id === activeCvTpl.id ? 'selected' : ''}" data-cvtpl="${t.id}">
+          <div class="pc-stage" style="background:linear-gradient(135deg,#f8fafc,#eff6ff);">
+            <span class="pc-tag ${t.tagClass}">${t.badge}</span>
+            <div class="pc-rect" style="width:36px;height:48px;border-color:${t.accent};border-top:7px solid ${t.accent};">A4</div>
+          </div>
+          <div class="pc-title">${t.name}</div>
+          <div class="pc-dims">${t.desc}</div>
+        </button>
+      `).join('');
+      cvTplCardsGrid.querySelectorAll('.paper-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const found = CV_TEMPLATES.find(x => x.id === card.dataset.cvtpl);
+          if (!found) return;
+          activeCvTpl = found;
+          cvAccent = found.accent;
+          document.querySelectorAll('#cvAccentDots .cv-dot').forEach(d => {
+            d.classList.toggle('active', d.dataset.accent === cvAccent);
+          });
+          cvTplModal.hidden = true;
+          cvTplTrigger.setAttribute('aria-expanded', 'false');
+          document.body.style.overflow = '';
+          renderCvSheet();
+        });
+      });
+    }
+
+    cvTplTrigger.addEventListener('click', () => {
+      cvTplModal.hidden = false;
+      cvTplTrigger.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+      renderCvTplModalCards();
+    });
+    cvTplCloseBtn.addEventListener('click', () => {
+      cvTplModal.hidden = true;
+      cvTplTrigger.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    });
+    cvTplModal.addEventListener('click', e => {
+      if (e.target === cvTplModal) {
+        cvTplModal.hidden = true;
+        cvTplTrigger.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+      }
+    });
+
+    // Photo Upload & Studio Import
+    const cvPhotoInput = document.getElementById('cvPhotoInput');
+    const cvPhotoRemoveBtn = document.getElementById('cvPhotoRemoveBtn');
+    const cvUseStudioBtn = document.getElementById('cvUseStudioBtn');
+    cvPhotoInput.addEventListener('change', () => {
+      const file = cvPhotoInput.files && cvPhotoInput.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        cvPhotoDataUrl = reader.result;
+        document.getElementById('cvPhotoEmpty').hidden = true;
+        document.getElementById('cvPhotoFilled').hidden = false;
+        document.getElementById('cvPhotoName').textContent = file.name;
+        renderCvSheet();
+      };
+      reader.readAsDataURL(file);
+    });
+    cvPhotoRemoveBtn.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      cvPhotoInput.value = '';
+      cvPhotoDataUrl = '';
+      document.getElementById('cvPhotoEmpty').hidden = false;
+      document.getElementById('cvPhotoFilled').hidden = true;
+      renderCvSheet();
+    });
+    cvUseStudioBtn.addEventListener('click', () => {
+      if (!studioImg) {
+        alert('Pehle Studio tab mein photo upload karein.');
+        return;
+      }
+      cvPhotoDataUrl = studioCanvas.toDataURL('image/jpeg', 0.92);
+      document.getElementById('cvPhotoEmpty').hidden = true;
+      document.getElementById('cvPhotoFilled').hidden = false;
+      document.getElementById('cvPhotoName').textContent = 'From Studio (Processed)';
+      renderCvSheet();
+    });
+
+    // Demo Fill Button
+    document.getElementById('cvLoadSampleBtn').addEventListener('click', () => {
+      if (cvMode === 'resume') {
+        document.getElementById('cvFullName').value = 'ARVIND KUMAR';
+        document.getElementById('cvRoleTitle').value = 'Computer Teacher';
+        document.getElementById('cvPhone').value = '9876543210';
+        document.getElementById('cvEmail').value = 'arvind.example@gmail.com';
+        document.getElementById('cvDob').value = '07/08/2004';
+        document.getElementById('cvFather').value = 'Mr. Rajesh Mandal';
+        document.getElementById('cvAddress').value = 'Main Road, Giridih, Jharkhand';
+        document.getElementById('cvObjective').value = 'Dedicated and student-friendly educator seeking a Computer Teacher position to build strong foundational digital and practical skills among school students.';
+        document.getElementById('cvEducation').value = 'B.Com (Pursuing) | Vinoba Bhave University | 2026 | —\nClass 12th | CBSE Board | 2024 | 78%\nClass 10th | CBSE Board | 2022 | 82%';
+        document.getElementById('cvSkills').value = 'Computer Fundamentals, MS Office, Internet & Email, Tally Prime, Hindi & English Typing';
+        document.getElementById('cvCerts').value = 'ADCA — Advanced Diploma in Computer Application\nAI Data Quality Analyst (Infosys Springboard)';
+        document.getElementById('cvDeclPlace').value = 'Giridih';
+      } else {
+        document.getElementById('bioTopMotto').value = '॥ श्री गणेशाय नमः ॥';
+        document.getElementById('bioDocTitle').value = 'MARRIAGE BIODATA';
+        document.getElementById('bioName').value = 'Rahul Sharma';
+        document.getElementById('bioDob').value = '15 August 1999';
+        document.getElementById('bioTob').value = '07:30 AM';
+        document.getElementById('bioPob').value = 'Ranchi, Jharkhand';
+        document.getElementById('bioHeight').value = '5 ft 8 in';
+        document.getElementById('bioComplexion').value = 'Fair';
+        document.getElementById('bioEdu').value = 'B.Tech (Computer Science)';
+        document.getElementById('bioOcc').value = 'Software Engineer';
+        document.getElementById('bioFather').value = 'Mr. Rajesh Sharma';
+        document.getElementById('bioFatherOcc').value = 'Government Teacher';
+        document.getElementById('bioMother').value = 'Mrs. Sunita Devi';
+        document.getElementById('bioMotherOcc').value = 'Homemaker';
+        document.getElementById('bioPhone').value = '9876543210';
+        document.getElementById('bioAddress').value = 'Main Road, Ranchi, Jharkhand - 834001';
+      }
+      renderCvSheet();
+    });
+
+    // Live input listeners on all CV/Biodata form fields
+    cvLayout.querySelectorAll('input[type="text"], textarea').forEach(el => {
+      el.addEventListener('input', renderCvSheet);
+    });
+
+    // Zoom controls
+    cvZoomOut.addEventListener('click', () => applyCvScale(cvScale - 0.15));
+    cvZoomIn.addEventListener('click', () => applyCvScale(cvScale + 0.15));
+    cvZoomFit.addEventListener('click', fitCvToStage);
+    window.addEventListener('resize', () => {
+      if (cvZoomVal.textContent === 'Fit') fitCvToStage();
+    });
+    document.querySelectorAll('.nav-btn[data-tab="cv"]').forEach(btn => {
+      btn.addEventListener('click', () => setTimeout(fitCvToStage, 60));
+    });
+
+    // Print / Save A4 PDF
+    document.getElementById('cvPrintBtn').addEventListener('click', () => {
+      document.body.classList.remove('printing-a4');
+      document.body.classList.add('printing-cv');
+      let st = document.getElementById('pkDynamicPageStyle');
+      if (!st) {
+        st = document.createElement('style');
+        st.id = 'pkDynamicPageStyle';
+        document.head.appendChild(st);
+      }
+      st.textContent = '@media print { @page { size: A4 portrait; margin: 0mm; } }';
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => document.body.classList.remove('printing-cv'), 600);
+      }, 60);
+    });
+
+    // Clear printing-cv on OMR & A4 print clicks
+    const omrP = document.getElementById('omrPrintBtn');
+    if (omrP) omrP.addEventListener('click', () => document.body.classList.remove('printing-cv'));
+    const a4P = document.getElementById('printA4Btn');
+    if (a4P) a4P.addEventListener('click', () => document.body.classList.remove('printing-cv'));
+
+    // Initial render
+    renderCvSheet();
+    setTimeout(fitCvToStage, 80);
+  }
+
   // ---- PWA Service Worker ----
   const swStatus = document.getElementById('swStatus');
   if ('serviceWorker' in navigator) {

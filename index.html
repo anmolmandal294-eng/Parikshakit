@@ -94,6 +94,10 @@
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           <span>Age Calc</span>
         </button>
+        <button class="nav-btn" data-tab="cv" role="tab" aria-selected="false" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><circle cx="10" cy="13" r="1.5"/><path d="M7.5 18c.6-1.4 4.4-1.4 5 0"/><line x1="14" y1="13" x2="17" y2="13"/><line x1="14" y1="16" x2="17" y2="16"/></svg>
+          <span>CV / Bio</span>
+        </button>
       </nav>
 
       <div class="header-status">
@@ -924,6 +928,342 @@
       </div>
     </section>
 
+    <!-- PANEL 5: RESUME & BIODATA STUDIO -->
+    <section id="panel-cv" class="panel" role="tabpanel">
+      <div class="section-intro">
+        <div>
+          <h1>Resume &amp; Biodata Studio</h1>
+          <p>Job, Teacher, Fresher, Technical Resume और Marriage / Personal Biodata — कस्टम टेम्पलेट, लाइव A4 प्रीव्यू और 1-क्लिक PDF प्रिंट।</p>
+        </div>
+        <div class="privacy-chip">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>A4 Print / PDF Ready</span>
+        </div>
+      </div>
+
+      <!-- Mode Switch: Resume vs Biodata (Separate Sections!) -->
+      <div class="cv-mode-bar" role="tablist" aria-label="Document type">
+        <button type="button" class="cv-mode-btn active" id="cvModeResumeBtn" data-mode="resume" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          <span>Resume Builder (Job / Teacher / Tech)</span>
+        </button>
+        <button type="button" class="cv-mode-btn" id="cvModeBioBtn" data-mode="biodata" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span>Biodata Builder (Marriage / Personal)</span>
+        </button>
+      </div>
+
+      <!-- Mobile Edit / Preview Switch -->
+      <div class="cv-mobile-switch" role="tablist" aria-label="CV View">
+        <button type="button" class="cv-sw-btn active" id="cvViewEditBtn">Edit Form</button>
+        <button type="button" class="cv-sw-btn" id="cvViewPreviewBtn">Live A4 Preview</button>
+      </div>
+
+      <div class="cv-layout mode-edit" id="cvLayout">
+        <!-- Left Inspector Form -->
+        <div class="card inspector cv-inspector">
+          <!-- Custom Vibrant Template Picker Trigger -->
+          <div class="control-group">
+            <span class="group-title" id="cvTplGroupTitle">Resume Template Preset</span>
+            <button type="button" class="paper-selector-card cv-tpl-card" id="cvTplTrigger" aria-haspopup="dialog" aria-expanded="false">
+              <div class="psc-visual cv-tpl-visual" id="cvTplVisual">
+                <div class="cv-mini-doc" id="cvMiniDoc"></div>
+              </div>
+              <div class="psc-info">
+                <div class="psc-title-row">
+                  <span class="psc-name" id="cvTplName">Teacher / Academic Resume</span>
+                  <span class="psc-badge" id="cvTplBadge">ACADEMIC</span>
+                </div>
+                <span class="psc-meta" id="cvTplSub">Clean layout · Subject &amp; Qualification focused</span>
+              </div>
+              <span class="psc-action">Choose</span>
+            </button>
+
+            <div class="cv-accent-row">
+              <span class="cv-accent-lbl">Accent Colour</span>
+              <div class="cv-accent-dots" id="cvAccentDots" role="radiogroup" aria-label="Template accent colour">
+                <button type="button" class="cv-dot active" data-accent="#1d4ed8" style="background:#1d4ed8;" title="Royal Blue"></button>
+                <button type="button" class="cv-dot" data-accent="#0f172a" style="background:#0f172a;" title="Classic Slate"></button>
+                <button type="button" class="cv-dot" data-accent="#047857" style="background:#047857;" title="Emerald"></button>
+                <button type="button" class="cv-dot" data-accent="#9f1239" style="background:#9f1239;" title="Royal Maroon"></button>
+                <button type="button" class="cv-dot" data-accent="#b45309" style="background:#b45309;" title="Traditional Gold"></button>
+                <button type="button" class="cv-dot" data-accent="#6d28d9" style="background:#6d28d9;" title="Deep Violet"></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Photo Upload + Studio Import -->
+          <div class="control-group">
+            <span class="group-title">Candidate Photo (Optional)</span>
+            <label class="dropzone compact" for="cvPhotoInput" id="cvPhotoDropzone">
+              <input type="file" id="cvPhotoInput" accept="image/*" class="sr-only" />
+              <div class="dz-empty" id="cvPhotoEmpty">
+                <div class="dz-icon">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                </div>
+                <div class="dz-text">
+                  <strong>Upload Passport Photo</strong>
+                  <span>Auto-framed cleanly in Resume or Biodata</span>
+                </div>
+              </div>
+              <div class="dz-filled" id="cvPhotoFilled" hidden>
+                <div class="dz-file-info">
+                  <span class="dz-file-name" id="cvPhotoName">photo.jpg</span>
+                  <span class="dz-file-meta">Photo attached</span>
+                </div>
+                <button type="button" class="dz-change" id="cvPhotoRemoveBtn">Remove</button>
+              </div>
+            </label>
+            <button type="button" class="btn btn-secondary" id="cvUseStudioBtn" style="width:100%;">
+              Use Processed Photo from Studio
+            </button>
+          </div>
+
+          <!-- Form Sub-Section Tabs (Dynamic Step Navigation) -->
+          <div class="cv-form-tabs" id="cvResumeForm">
+            <div class="control-group">
+              <span class="group-title">Personal &amp; Contact Details</span>
+              <div class="grid-2col">
+                <div class="field">
+                  <label for="cvFullName">Full Name</label>
+                  <input type="text" id="cvFullName" placeholder="e.g. Arvind Kumar" value="ARVIND KUMAR" />
+                </div>
+                <div class="field">
+                  <label for="cvRoleTitle">Target Role / Subtitle</label>
+                  <input type="text" id="cvRoleTitle" placeholder="e.g. Computer Teacher" value="Computer Teacher" />
+                </div>
+              </div>
+              <div class="grid-2col">
+                <div class="field">
+                  <label for="cvPhone">Mobile Number</label>
+                  <input type="text" id="cvPhone" placeholder="e.g. 9876543210" value="" />
+                </div>
+                <div class="field">
+                  <label for="cvEmail">Email Address</label>
+                  <input type="text" id="cvEmail" placeholder="e.g. name@gmail.com" value="" />
+                </div>
+              </div>
+              <div class="grid-2col">
+                <div class="field">
+                  <label for="cvDob">Date of Birth</label>
+                  <input type="text" id="cvDob" placeholder="e.g. 07/08/2004" value="" />
+                </div>
+                <div class="field">
+                  <label for="cvFather">Father's Name</label>
+                  <input type="text" id="cvFather" placeholder="Optional" value="" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="cvAddress">Full Address</label>
+                <input type="text" id="cvAddress" placeholder="Village / City, District, State" value="" />
+              </div>
+              <div class="field">
+                <label for="cvLinks">Portfolio / GitHub / LinkedIn (Optional)</label>
+                <input type="text" id="cvLinks" placeholder="e.g. github.com/username" value="" />
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="group-title">Career Objective / Summary</span>
+              <div class="field">
+                <label for="cvObjective">Brief Summary (2–3 lines)</label>
+                <textarea id="cvObjective" class="cv-textarea" rows="3" placeholder="Write a short career objective..."></textarea>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="group-title">Education (One entry per line)</span>
+              <div class="field">
+                <label for="cvEducation">Degree | School/Board | Year | %/Grade</label>
+                <textarea id="cvEducation" class="cv-textarea" rows="4" placeholder="B.Com (Pursuing) | Vinoba Bhave University | 2026 | —&#10;Class 12th | CBSE Board | 2024 | 78%"></textarea>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="group-title">Skills, Experience &amp; Projects</span>
+              <div class="field">
+                <label for="cvSkills">Key Skills (comma separated)</label>
+                <input type="text" id="cvSkills" placeholder="e.g. MS Office, Tally Prime, HTML/CSS, Hindi &amp; English" value="Computer Fundamentals, MS Office, Internet &amp; Email, Hindi &amp; English Typing" />
+              </div>
+              <div class="field">
+                <label for="cvExperience">Experience / Teaching (One per line, optional)</label>
+                <textarea id="cvExperience" class="cv-textarea" rows="3" placeholder="Computer Lab Assistant | ABC Institute | 2025–2026"></textarea>
+              </div>
+              <div class="field">
+                <label for="cvCerts">Certifications / Projects (One per line, optional)</label>
+                <textarea id="cvCerts" class="cv-textarea" rows="3" placeholder="ADCA Diploma in Computer Application&#10;AI Data Quality Analyst (Infosys Springboard)"></textarea>
+              </div>
+              <div class="grid-2col">
+                <div class="field">
+                  <label for="cvLangs">Languages Known</label>
+                  <input type="text" id="cvLangs" placeholder="Hindi, English" value="Hindi, English" />
+                </div>
+                <div class="field">
+                  <label for="cvDeclPlace">Declaration Place</label>
+                  <input type="text" id="cvDeclPlace" placeholder="City / Village" value="" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BIODATA FORM (Shown when mode === 'biodata') -->
+          <div class="cv-form-tabs" id="cvBiodataForm" hidden>
+            <div class="control-group">
+              <span class="group-title">Header &amp; Auspicious Title</span>
+              <div class="field">
+                <label for="bioTopMotto">Top Heading / Mantra (Optional)</label>
+                <input type="text" id="bioTopMotto" placeholder="e.g. ॥ श्री गणेशाय नमः ॥" value="॥ श्री गणेशाय नमः ॥" />
+              </div>
+              <div class="field">
+                <label for="bioDocTitle">Document Heading</label>
+                <input type="text" id="bioDocTitle" placeholder="e.g. MARRIAGE BIODATA" value="MARRIAGE BIODATA" />
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="group-title">Personal Details</span>
+              <div class="grid-2col">
+                <div class="field">
+                  <label for="bioName">Full Name</label>
+                  <input type="text" id="bioName" placeholder="e.g. Rahul Sharma" value="" />
+                </div>
+                <div class="field">
+                  <label for="bioDob">Date of Birth</label>
+                  <input type="text" id="bioDob" placeholder="e.g. 15 August 1999" value="" />
+                </div>
+              </div>
+              <div class="grid-2col">
+                <div class="field">
+                  <label for="bioTob">Time of Birth (Optional)</label>
+                  <input type="text" id="bioTob" placeholder="e.g. 07:30 AM" value="" />
+                </div>
+                <div class="field">
+                  <label for="bioPob">Place of Birth (Optional)</label>
+                  <input type="text" id="bioPob" placeholder="e.g. Ranchi, Jharkhand" value="" />
+                </div>
+              </div>
+              <div class="grid-2col">
+                <div class="field">
+                  <label for="bioHeight">Height</label>
+                  <input type="text" id="bioHeight" placeholder="e.g. 5 ft 8 in" value="" />
+                </div>
+                <div class="field">
+                  <label for="bioComplexion">Complexion / Body Type</label>
+                  <input type="text" id="bioComplexion" placeholder="e.g. Fair / Wheatish" value="" />
+                </div>
+              </div>
+              <div class="grid-2col">
+                <div class="field">
+                  <label for="bioReligion">Religion / Caste (Optional)</label>
+                  <input type="text" id="bioReligion" placeholder="Optional" value="" />
+                </div>
+                <div class="field">
+                  <label for="bioGotra">Gotra / Rashi (Optional)</label>
+                  <input type="text" id="bioGotra" placeholder="Optional" value="" />
+                </div>
+              </div>
+              <div class="grid-2col">
+                <div class="field">
+                  <label for="bioEdu">Education</label>
+                  <input type="text" id="bioEdu" placeholder="e.g. B.Tech / B.Com / M.Sc" value="" />
+                </div>
+                <div class="field">
+                  <label for="bioOcc">Occupation / Income</label>
+                  <input type="text" id="bioOcc" placeholder="e.g. Software Engineer / Business" value="" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="bioAbout">About / Hobbies (Optional)</label>
+                <input type="text" id="bioAbout" placeholder="e.g. Reading, Travelling, Music" value="" />
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="group-title">Family Details</span>
+              <div class="grid-2col">
+                <div class="field">
+                  <label for="bioFather">Father's Name</label>
+                  <input type="text" id="bioFather" placeholder="e.g. Mr. Rajesh Sharma" value="" />
+                </div>
+                <div class="field">
+                  <label for="bioFatherOcc">Father's Occupation</label>
+                  <input type="text" id="bioFatherOcc" placeholder="e.g. Govt. Teacher / Business" value="" />
+                </div>
+              </div>
+              <div class="grid-2col">
+                <div class="field">
+                  <label for="bioMother">Mother's Name</label>
+                  <input type="text" id="bioMother" placeholder="e.g. Mrs. Sunita Devi" value="" />
+                </div>
+                <div class="field">
+                  <label for="bioMotherOcc">Mother's Occupation</label>
+                  <input type="text" id="bioMotherOcc" placeholder="e.g. Homemaker" value="" />
+                </div>
+              </div>
+              <div class="grid-2col">
+                <div class="field">
+                  <label for="bioBrothers">Brother(s) (Optional)</label>
+                  <input type="text" id="bioBrothers" placeholder="e.g. 1 Younger (Studying)" value="" />
+                </div>
+                <div class="field">
+                  <label for="bioSisters">Sister(s) (Optional)</label>
+                  <input type="text" id="bioSisters" placeholder="e.g. 1 Elder (Married)" value="" />
+                </div>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="group-title">Contact &amp; Address</span>
+              <div class="grid-2col">
+                <div class="field">
+                  <label for="bioPhone">Contact Number(s)</label>
+                  <input type="text" id="bioPhone" placeholder="e.g. 9876543210" value="" />
+                </div>
+                <div class="field">
+                  <label for="bioEmail">Email (Optional)</label>
+                  <input type="text" id="bioEmail" placeholder="Optional" value="" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="bioAddress">Full Residential Address</label>
+                <input type="text" id="bioAddress" placeholder="House/Village, Post, District, State, PIN" value="" />
+              </div>
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <button type="button" id="cvPrintBtn" class="btn btn-primary btn-grow">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span>Print / Save A4 PDF</span>
+            </button>
+            <button type="button" id="cvLoadSampleBtn" class="btn btn-secondary">Demo Fill</button>
+          </div>
+          <p class="helper-note">खाली छोड़े गए बॉक्स प्रीव्यू और प्रिंट PDF में अपने आप छुप जाते हैं।</p>
+        </div>
+
+        <!-- Right Live A4 Preview -->
+        <div class="card preview-panel cv-preview-card">
+          <div class="preview-toolbar omr-preview-toolbar">
+            <div class="omr-toolbar-left">
+              <span class="preview-label" id="cvPreviewLabel">Resume A4 Preview</span>
+              <span class="output-chip" id="cvStatsChip">Teacher · A4</span>
+            </div>
+            <div class="omr-zoom-controls" aria-label="CV Zoom controls">
+              <button type="button" class="zoom-btn" id="cvZoomOut" aria-label="Zoom out">−</button>
+              <span class="zoom-val" id="cvZoomVal">Fit</span>
+              <button type="button" class="zoom-btn" id="cvZoomIn" aria-label="Zoom in">+</button>
+              <button type="button" class="zoom-btn zoom-fit" id="cvZoomFit">Fit</button>
+            </div>
+          </div>
+          <div class="omr-stage" id="cvStage">
+            <div class="omr-zoom-frame" id="cvZoomFrame">
+              <div class="cv-sheet" id="cvSheet"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- AD SLOT BOTTOM -->
     <div class="ad-banner" aria-label="Sponsored banner bottom">
       <span class="ad-label">AD</span>
@@ -1029,6 +1369,22 @@
       </div>
 
       <div class="paper-cards-grid" id="paperCardsGrid"></div>
+    </div>
+  </div>
+
+  <!-- VIBRANT RESUME & BIODATA TEMPLATE PICKER MODAL -->
+  <div class="picker-backdrop paper-picker-backdrop" id="cvTplModal" hidden role="dialog" aria-modal="true" aria-labelledby="cvTplModalTitle">
+    <div class="paper-modal-sheet">
+      <div class="paper-modal-header cv-modal-hdr">
+        <div>
+          <h2 id="cvTplModalTitle">Choose Professional Template</h2>
+          <p class="paper-modal-sub" id="cvTplModalSub">Select a ready-made layout — zero default dropdowns</p>
+        </div>
+        <button type="button" class="paper-modal-close" id="cvTplCloseBtn" aria-label="Close template picker">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="paper-cards-grid cv-tpl-grid" id="cvTplCardsGrid"></div>
     </div>
   </div>
 
