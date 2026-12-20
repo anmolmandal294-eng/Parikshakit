@@ -2362,7 +2362,13 @@
       cvModeBioBtn.setAttribute('aria-selected', mode === 'biodata' ? 'true' : 'false');
       cvResumeForm.hidden = mode !== 'resume';
       cvBiodataForm.hidden = mode !== 'biodata';
+      cvResumeForm.style.display = mode === 'resume' ? 'grid' : 'none';
+      cvBiodataForm.style.display = mode === 'biodata' ? 'grid' : 'none';
       cvTplGroupTitle.textContent = mode === 'resume' ? 'Resume Template Preset' : 'Biodata Template Preset';
+      const cvPrintSpan = document.querySelector('#cvPrintBtn span');
+      if (cvPrintSpan) {
+        cvPrintSpan.textContent = mode === 'resume' ? 'Print / Save Resume PDF' : 'Print / Save Biodata PDF';
+      }
       const firstMatch = CV_TEMPLATES.find(t => t.mode === mode);
       if (firstMatch) {
         activeCvTpl = firstMatch;
@@ -2563,8 +2569,8 @@
     const a4P = document.getElementById('printA4Btn');
     if (a4P) a4P.addEventListener('click', () => document.body.classList.remove('printing-cv'));
 
-    // Initial render
-    renderCvSheet();
+    // Initial render (strictly Resume mode only)
+    switchCvMode('resume');
     setTimeout(fitCvToStage, 80);
   }
 

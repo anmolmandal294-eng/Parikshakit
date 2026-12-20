@@ -2484,3 +2484,12 @@ canvas {
     print-color-adjust: exact !important;
   }
 }
+
+
+/* ===== v17 BUG FIX: STRICT [hidden] ENFORCEMENT ===== */
+[hidden],
+.cv-form-tabs[hidden],
+#cvResumeForm[hidden],
+#cvBiodataForm[hidden] {
+  display: none !important;
+}
