@@ -1,3 +1,27 @@
+
+  function parsePageRange(spec, total) {
+    const clean = (spec || '').trim();
+    if (!clean) return Array.from({ length: total }, (_, i) => i);
+    const set = new Set();
+    clean.split(',').forEach(part => {
+      const p = part.trim();
+      if (!p) return;
+      if (p.includes('-')) {
+        const [a, b] = p.split('-').map(n => parseInt(n.trim(), 10));
+        if (!isNaN(a) && !isNaN(b)) {
+          for (let i = Math.min(a, b); i <= Math.max(a, b); i++) {
+            if (i >= 1 && i <= total) set.add(i - 1);
+          }
+        }
+      } else {
+        const n = parseInt(p, 10);
+        if (!isNaN(n) && n >= 1 && n <= total) set.add(n - 1);
+      }
+    });
+    const arr = Array.from(set).sort((x, y) => x - y);
+    return arr.length ? arr : Array.from({ length: total }, (_, i) => i);
+  }
+
 // ParikshaKit v4 — 44 Verified Indian Government Exam Presets + Smart KB Fitting
 (() => {
   'use strict';
@@ -656,6 +680,66 @@
     g.fillText('Chin Line', 6, yChin + fs + 2);
   }
 
+
+  // ---- v20: PORTAL REJECTION GUARD & EXAM FILE-NAME GENERATOR ----
+  const portalRollInput = document.getElementById('portalRollInput');
+  const portalDocType = document.getElementById('portalDocType');
+  const portalFileNamePreview = document.getElementById('portalFileNamePreview');
+  const copyFileNameBtn = document.getElementById('copyFileNameBtn');
+  const rejectionGuardBadge = document.getElementById('rejectionGuardBadge');
+
+  function getPortalFileName() {
+    const mime = formatSelect ? formatSelect.value : 'image/jpeg';
+    const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
+    const roll = (portalRollInput && portalRollInput.value.trim().replace(/[^a-zA-Z0-9_-]/g, '')) || '';
+    const tag = (portalDocType && portalDocType.value) || 'photo';
+    const prefix = presetSelect && presetSelect.value !== 'custom' ? presetSelect.value : 'parikshakit';
+    if (roll) return `${tag}_${roll}.${ext}`;
+    return `${prefix}-${outWidth.value}x${outHeight.value}.${ext}`;
+  }
+
+  function updateRejectionGuard(kb) {
+    if (portalFileNamePreview) portalFileNamePreview.textContent = getPortalFileName();
+    if (!rejectionGuardBadge) return;
+    if (!studioImg) {
+      rejectionGuardBadge.className = 'guard-badge';
+      rejectionGuardBadge.textContent = 'Upload photo/sign to check quality & ratio';
+      return;
+    }
+    const iw = studioImg.naturalWidth || studioImg.width;
+    const ih = studioImg.naturalHeight || studioImg.height;
+    const ow = parseInt(outWidth.value, 10) || 413;
+    const oh = parseInt(outHeight.value, 10) || 531;
+    const preset = PRESETS[presetSelect.value] || null;
+    const issues = [];
+    if (Math.min(iw, ih) < 180) issues.push('Low-res source');
+    if (preset && typeof kb === 'number') {
+      if (kb < preset.minKB) issues.push(`Below ${preset.minKB} KB`);
+      if (kb > preset.maxKB) issues.push(`Above ${preset.maxKB} KB`);
+    }
+    const ratioDiff = Math.abs((iw / ih) - (ow / oh)) / Math.max(0.1, ow / oh);
+    if (fitMode && fitMode.value === 'stretch' && ratioDiff > 0.25) issues.push('Stretch risk');
+    if (!issues.length) {
+      rejectionGuardBadge.className = 'guard-badge ok';
+      rejectionGuardBadge.textContent = '✓ Portal Guard OK — Ratio, clarity & size look good';
+    } else {
+      rejectionGuardBadge.className = 'guard-badge warn';
+      rejectionGuardBadge.textContent = '⚠ Check: ' + issues.join(' · ');
+    }
+  }
+
+  if (portalRollInput) portalRollInput.addEventListener('input', () => updateRejectionGuard());
+  if (portalDocType) portalDocType.addEventListener('change', () => updateRejectionGuard());
+  if (copyFileNameBtn) {
+    copyFileNameBtn.addEventListener('click', () => {
+      const fn = getPortalFileName();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fn).catch(() => {});
+      }
+      showToast(`Copied: ${fn}`, 'ok');
+    });
+  }
+
   function renderStudio(autoFit = false) {
     if (!studioImg) return;
     const rawW = parseInt(outWidth.value, 10);
@@ -767,6 +851,7 @@
       const cmW = (w / 300 * 2.54).toFixed(1);
       const cmH = (h / 300 * 2.54).toFixed(1);
       studioOutputChip.textContent = `${w}×${h} px (${cmW}×${cmH} cm) · ${kbText} KB`;
+      updateRejectionGuard(kb);
       studioMeta.classList.remove('preset-status-ok', 'preset-status-warn');
 
       if (autoFit && usedQ !== q) {
@@ -931,7 +1016,7 @@
     const mime = formatSelect.value;
     const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
     const prefix = presetSelect.value !== 'custom' ? presetSelect.value : 'parikshakit';
-    const filename = `${prefix}-${outWidth.value}x${outHeight.value}.${ext}`;
+    const filename = getPortalFileName();
     if (lastBlob) {
       downloadBlob(lastBlob, filename);
       return;
@@ -1485,6 +1570,22 @@
       ctx.setLineDash([Math.max(4, Math.round(1.2 * mmToPx)), Math.max(3, Math.round(0.9 * mmToPx))]);
       ctx.lineWidth = Math.max(1, Math.round(0.25 * mmToPx));
       ctx.strokeRect(x, y, cellW, cellH);
+      ctx.restore();
+    }
+
+
+    const rulerOn = document.getElementById('calibrationRulerToggle');
+    if (rulerOn && rulerOn.checked) {
+      const rLen = Math.round(10 * mmToPx); // exact 1 cm (10 mm)
+      const rx = marginX;
+      const ry = Math.max(8, marginY - Math.round(6 * mmToPx));
+      ctx.save();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(rx, ry, rLen, Math.max(3, Math.round(1.2 * mmToPx)));
+      ctx.fillRect(rx, ry - 4, 2, 10);
+      ctx.fillRect(rx + rLen - 2, ry - 4, 2, 10);
+      ctx.font = `700 ${Math.max(10, Math.round(3.2 * mmToPx))}px system-ui, sans-serif`;
+      ctx.fillText('1 cm CAL', rx + rLen + 8, ry + Math.max(3, Math.round(1.2 * mmToPx)));
       ctx.restore();
     }
 
@@ -2677,7 +2778,8 @@
   const mtPanels = {
     scanner: document.getElementById('subpanel-scanner'),
     pdf:     document.getElementById('subpanel-pdf'),
-    idcard:  document.getElementById('subpanel-idcard')
+    idcard:  document.getElementById('subpanel-idcard'),
+    cvbio:   document.getElementById('subpanel-cvbio')
   };
   function switchMoreTool(key) {
     mtTabs.forEach(t => {
@@ -2688,6 +2790,7 @@
     Object.keys(mtPanels).forEach(k => {
       if (mtPanels[k]) mtPanels[k].hidden = (k !== key);
     });
+    if (key === 'cvbio' && typeof fitCvToStage === 'function') setTimeout(fitCvToStage, 60);
   }
   mtTabs.forEach(t => t.addEventListener('click', () => switchMoreTool(t.dataset.mtool)));
 
@@ -3131,6 +3234,9 @@
     try {
       const jsPDF = await loadJsPdfLazy();
       const targetKb = parseInt(document.getElementById('pdfTargetKb').value, 10) || 0;
+      const rangeSpec = (document.getElementById('pdfRangeInput') && document.getElementById('pdfRangeInput').value) || '';
+      const selectedIndices = parsePageRange(rangeSpec, pdfPages.length);
+      const pagesToUse = selectedIndices.map(idx => pdfPages[idx]);
       const pageMode = document.getElementById('pdfPageSize').value;
       const attempts = targetKb > 0
         ? [ { s: 1200, q: 0.72 }, { s: 960, q: 0.56 }, { s: 760, q: 0.42 }, { s: 600, q: 0.30 } ]
@@ -3140,7 +3246,7 @@
       let finalKb = 0;
       for (const att of attempts) {
         const compressed = [];
-        for (const p of pdfPages) compressed.push(await compressDataUrl(p, att.s, att.q));
+        for (const p of pagesToUse) compressed.push(await compressDataUrl(p, att.s, att.q));
         const first = compressed[0];
         const initOpts = pageMode === 'letter'
           ? { unit: 'mm', format: 'letter', orientation: 'portrait' }
