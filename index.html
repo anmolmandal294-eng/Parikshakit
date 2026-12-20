@@ -98,6 +98,10 @@
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><circle cx="10" cy="13" r="1.5"/><path d="M7.5 18c.6-1.4 4.4-1.4 5 0"/><line x1="14" y1="13" x2="17" y2="13"/><line x1="14" y1="16" x2="17" y2="16"/></svg>
           <span>CV / Bio</span>
         </button>
+        <button class="nav-btn" data-tab="more" role="tab" aria-selected="false" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M17.5 14v7M14 17.5h7"/></svg>
+          <span>More Tools</span>
+        </button>
       </nav>
 
       <div class="header-status">
@@ -1264,6 +1268,294 @@
       </div>
     </section>
 
+    <!-- PANEL 6: MORE TOOLS (On-Demand Doc Scanner, Image to PDF Compressor, ID Card Formatter) -->
+    <section id="panel-more" class="panel" role="tabpanel">
+      <div class="section-intro">
+        <div>
+          <h1>More Tools</h1>
+          <p>Phone-clicked documents ko seedha karein, Image se PDF compress karein, ya Aadhaar/Voter/PAN ID Card sheet print karein — sab local browser mein.</p>
+        </div>
+        <div class="privacy-chip">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>100% Private · Lazy Loaded</span>
+        </div>
+      </div>
+
+      <!-- Tool Sub-Nav Cards -->
+      <div class="more-tool-tabs" role="tablist" aria-label="More tools">
+        <button type="button" class="mt-tab active" data-mtool="scanner" id="mtTabScanner" role="tab" aria-selected="true">
+          <div class="mt-icon blue">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+          </div>
+          <div class="mt-copy">
+            <strong>Doc Scanner</strong>
+            <span>Auto shape &amp; straighten</span>
+          </div>
+        </button>
+
+        <button type="button" class="mt-tab" data-mtool="pdf" id="mtTabPdf" role="tab" aria-selected="false">
+          <div class="mt-icon emerald">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6M9 11h6"/></svg>
+          </div>
+          <div class="mt-copy">
+            <strong>Image → PDF</strong>
+            <span>Merge &amp; KB compress</span>
+          </div>
+        </button>
+
+        <button type="button" class="mt-tab" data-mtool="idcard" id="mtTabIdcard" role="tab" aria-selected="false">
+          <div class="mt-icon violet">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M13 10h6M13 14h4"/></svg>
+          </div>
+          <div class="mt-copy">
+            <strong>ID Card Print</strong>
+            <span>Aadhaar / Voter / PAN</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- SUB-TOOL 1: SMART DOC SCANNER -->
+      <div class="more-subpanel active" id="subpanel-scanner">
+        <div class="studio-layout">
+          <div class="card inspector">
+            <div class="control-group">
+              <span class="group-title">Upload Document Photo</span>
+              <label class="dropzone" for="scanFile" id="scanDropzone">
+                <input type="file" id="scanFile" accept="image/*" class="sr-only" />
+                <div class="dz-empty" id="scanDzEmpty">
+                  <div class="dz-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  </div>
+                  <div class="dz-text">
+                    <strong>Tap to upload marksheet, certificate or ID</strong>
+                    <span>Controls activate only after upload</span>
+                  </div>
+                </div>
+                <div class="dz-filled" id="scanDzFilled" hidden>
+                  <div class="dz-file-info">
+                    <span class="dz-file-name" id="scanFileName">doc.jpg</span>
+                    <span class="dz-file-meta" id="scanFileMeta">Loaded</span>
+                  </div>
+                  <span class="dz-change">Change</span>
+                </div>
+              </label>
+            </div>
+
+            <!-- Hidden until upload (on-demand!) -->
+            <div id="scanControlsWrap" hidden>
+              <div class="control-group">
+                <span class="group-title">Corner Adjustment &amp; Straighten</span>
+                <p class="helper-note" id="scanStatus">Photo par 4 gol dots drag karke document ke 4 konon par set karein, phir "Straighten &amp; Scan" dabayein.</p>
+                <div class="action-bar">
+                  <button type="button" class="btn btn-secondary" id="scanAutoDetectBtn">Auto Corners</button>
+                  <button type="button" class="btn btn-primary btn-grow" id="scanApplyWarpBtn">Straighten &amp; Scan</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <span class="group-title">Scan Filter</span>
+                <div class="filter-pills" id="scanFilterPills" role="radiogroup" aria-label="Scan filter">
+                  <button type="button" class="fpill active" data-filter="original">Original</button>
+                  <button type="button" class="fpill" data-filter="magic">Magic Colour</button>
+                  <button type="button" class="fpill" data-filter="bw">B&amp;W Crisp</button>
+                  <button type="button" class="fpill" data-filter="gray">Grayscale</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <span class="group-title">Output &amp; Quick Send</span>
+                <div class="action-bar">
+                  <button type="button" class="btn btn-primary btn-grow" id="scanDownloadBtn" disabled>Download Clean JPG</button>
+                </div>
+                <div class="grid-2col">
+                  <button type="button" class="btn btn-secondary" id="scanToPdfBtn" disabled>Send to PDF</button>
+                  <button type="button" class="btn btn-secondary" id="scanToIdFrontBtn" disabled>Use as ID Front</button>
+                </div>
+                <div class="grid-2col">
+                  <button type="button" class="btn btn-secondary" id="scanToIdBackBtn" disabled>Use as ID Back</button>
+                  <button type="button" class="btn btn-secondary" id="scanEditCornersBtn">Re-Adjust Corners</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card preview-panel">
+            <div class="preview-toolbar">
+              <span class="preview-label" id="scanPreviewLabel">Document Scanner Stage</span>
+              <span class="output-chip" id="scanOutputChip">Waiting for upload</span>
+            </div>
+            <div class="canvas-stage scan-stage" id="scanStage">
+              <div class="scan-empty-msg" id="scanEmptyMsg">
+                <div class="scan-empty-icon">
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+                </div>
+                <strong>Upload a crooked or tilted document photo</strong>
+                <span>Auto-straighten, crop extra sides &amp; enhance clarity locally.</span>
+              </div>
+              <canvas id="scanCanvas" hidden></canvas>
+              <canvas id="scanOutCanvas" hidden></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TOOL 2: IMAGE TO PDF & COMPRESSOR -->
+      <div class="more-subpanel" id="subpanel-pdf" hidden>
+        <div class="studio-layout">
+          <div class="card inspector">
+            <div class="control-group">
+              <span class="group-title">Add Images (1 or Multiple)</span>
+              <label class="dropzone" for="pdfImgInput" id="pdfDropzone">
+                <input type="file" id="pdfImgInput" accept="image/*" multiple class="sr-only" />
+                <div class="dz-empty">
+                  <div class="dz-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  </div>
+                  <div class="dz-text">
+                    <strong>Tap to add document images</strong>
+                    <span>Combine multiple pages into one PDF</span>
+                  </div>
+                </div>
+              </label>
+            </div>
+
+            <div id="pdfControlsWrap" hidden>
+              <div class="control-group">
+                <span class="group-title">PDF Settings</span>
+                <div class="grid-2col">
+                  <div class="field">
+                    <label for="pdfPageSize">Page Size</label>
+                    <select id="pdfPageSize">
+                      <option value="a4" selected>A4 (210 × 297 mm)</option>
+                      <option value="fit">Fit to Image</option>
+                      <option value="letter">US Letter</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="pdfTargetKb">Target File Size</label>
+                    <select id="pdfTargetKb">
+                      <option value="0">Best Quality (No Limit)</option>
+                      <option value="500">Under 500 KB</option>
+                      <option value="300">Under 300 KB</option>
+                      <option value="200" selected>Under 200 KB</option>
+                      <option value="100">Under 100 KB</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="action-bar">
+                <button type="button" class="btn btn-primary btn-grow" id="pdfGenerateBtn">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>Build &amp; Download PDF</span>
+                </button>
+                <button type="button" class="btn btn-secondary" id="pdfClearBtn">Clear</button>
+              </div>
+              <p class="helper-note" id="pdfStatus">Images ready — click Build &amp; Download PDF.</p>
+            </div>
+          </div>
+
+          <div class="card preview-panel">
+            <div class="preview-toolbar">
+              <span class="preview-label">PDF Pages Queue</span>
+              <span class="output-chip" id="pdfCountChip">0 pages</span>
+            </div>
+            <div class="pdf-queue-grid" id="pdfQueueGrid">
+              <div class="scan-empty-msg">
+                <strong>No pages added yet</strong>
+                <span>Upload images or send from Doc Scanner.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TOOL 3: ID CARD PRINT FORMATTER (Aadhaar / Voter ID / PAN) -->
+      <div class="more-subpanel" id="subpanel-idcard" hidden>
+        <div class="studio-layout">
+          <div class="card inspector">
+            <div class="control-group">
+              <span class="group-title">Upload Card Front &amp; Back</span>
+              <label class="dropzone compact" for="idFrontInput" id="idFrontDropzone">
+                <input type="file" id="idFrontInput" accept="image/*" class="sr-only" />
+                <div class="dz-empty" id="idFrontEmpty">
+                  <div class="dz-icon">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M13 10h6M13 14h4"/></svg>
+                  </div>
+                  <div class="dz-text">
+                    <strong>Upload Front Side</strong>
+                    <span>Aadhaar / Voter ID / PAN card front</span>
+                  </div>
+                </div>
+                <div class="dz-filled" id="idFrontFilled" hidden>
+                  <div class="dz-file-info">
+                    <span class="dz-file-name" id="idFrontName">front.jpg</span>
+                    <span class="dz-file-meta">Front ready</span>
+                  </div>
+                  <span class="dz-change">Change</span>
+                </div>
+              </label>
+
+              <label class="dropzone compact" for="idBackInput" id="idBackDropzone">
+                <input type="file" id="idBackInput" accept="image/*" class="sr-only" />
+                <div class="dz-empty" id="idBackEmpty">
+                  <div class="dz-icon">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                  </div>
+                  <div class="dz-text">
+                    <strong>Upload Back Side</strong>
+                    <span>Address / QR side of the card</span>
+                  </div>
+                </div>
+                <div class="dz-filled" id="idBackFilled" hidden>
+                  <div class="dz-file-info">
+                    <span class="dz-file-name" id="idBackName">back.jpg</span>
+                    <span class="dz-file-meta">Back ready</span>
+                  </div>
+                  <span class="dz-change">Change</span>
+                </div>
+              </label>
+            </div>
+
+            <div class="control-group" id="idControlsWrap" hidden>
+              <span class="group-title">Print Sheet Options (Exact 85.6 × 54 mm)</span>
+              <div class="grid-2col">
+                <div class="field">
+                  <label for="idPaperSelect">Paper Size</label>
+                  <select id="idPaperSelect">
+                    <option value="A4" selected>A4 Sheet</option>
+                    <option value="4x6">4 × 6 in (CSC)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="idLayoutSelect">Card Layout</label>
+                  <select id="idLayoutSelect">
+                    <option value="side" selected>Side by Side</option>
+                    <option value="stack">Top &amp; Bottom</option>
+                  </select>
+                </div>
+              </div>
+              <div class="action-bar">
+                <button type="button" class="btn btn-primary btn-grow" id="idDownloadBtn" disabled>Download JPG</button>
+                <button type="button" class="btn btn-secondary" id="idPrintBtn" disabled>Print Sheet</button>
+              </div>
+              <p class="helper-note" id="idStatus">Official PVC/CR80 card dimensions with dashed cut lines.</p>
+            </div>
+          </div>
+
+          <div class="card preview-panel">
+            <div class="preview-toolbar">
+              <span class="preview-label">ID Card Print Preview</span>
+              <span class="output-chip" id="idOutputChip">85.6 × 54 mm · Ready</span>
+            </div>
+            <div class="canvas-stage">
+              <canvas id="idCardCanvas" width="1240" height="1754"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- AD SLOT BOTTOM -->
     <div class="ad-banner" aria-label="Sponsored banner bottom">
       <span class="ad-label">AD</span>
@@ -1391,5 +1683,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/face_detection.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous"></script>
   <script src="app.js"></script>
+
+  <div id="pkToast" class="pk-toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
