@@ -3442,8 +3442,8 @@
     const body = id ? document.getElementById(id) : null;
     if (!body) return;
     const isOn = Boolean(chk.checked);
+    body.classList.toggle('is-collapsed', !isOn);
     body.hidden = !isOn;
-    body.style.display = isOn ? 'grid' : 'none';
     chk.setAttribute('aria-expanded', isOn ? 'true' : 'false');
   }
   document.addEventListener('change', e => {

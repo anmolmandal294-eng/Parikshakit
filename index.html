@@ -203,7 +203,7 @@
           <!-- Crop & Framing -->
           <div class="control-group">
             <div class="sec-switch-hdr"><span class="sec-switch-title">Auto Biometric Passport Framing (35×45 mm)</span><label class="sec-pill-switch" for="chk_secBodyBio" aria-label="Toggle secBodyBio"><input type="checkbox" id="chk_secBodyBio" class="sec-toggle-chk" data-sec-body="secBodyBio" aria-expanded="false" /><span class="toggle-track"><span class="toggle-thumb"></span></span></label></div>
-            <div class="sec-collapse-body" id="secBodyBio" hidden>
+            <div class="sec-collapse-body is-collapsed" id="secBodyBio" hidden>
             <label class="toggle-row" for="bioAutoToggle">
               <div class="toggle-copy">
                 <strong>Auto Face Align &amp; Straighten</strong>
@@ -270,7 +270,7 @@
           <!-- Background Remover & Color Changer -->
           <div class="control-group">
             <div class="sec-switch-hdr"><span class="sec-switch-title">Background Remover &amp; Exam Colour</span><label class="sec-pill-switch" for="chk_secBodyBg" aria-label="Toggle secBodyBg"><input type="checkbox" id="chk_secBodyBg" class="sec-toggle-chk" data-sec-body="secBodyBg" aria-expanded="false" /><span class="toggle-track"><span class="toggle-thumb"></span></span></label></div>
-            <div class="sec-collapse-body" id="secBodyBg" hidden>
+            <div class="sec-collapse-body is-collapsed" id="secBodyBg" hidden>
             <label class="toggle-row" for="bgRemoveToggle">
               <div class="toggle-copy">
                 <strong>AI Background Remover (No API)</strong>
@@ -327,8 +327,8 @@
 
           <!-- Adjustments -->
           <div class="control-group">
-            <button type="button" class="sec-toggle-hdr" data-sec-body="secBodyAdjust" aria-expanded="false"><span>Adjustments</span><svg class="sec-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></button>
-            <div class="sec-collapse-body" id="secBodyAdjust" hidden>
+            <div class="sec-switch-hdr"><span class="sec-switch-title">Adjustments</span><label class="sec-pill-switch" for="chk_secBodyAdjust" aria-label="Toggle secBodyAdjust"><input type="checkbox" id="chk_secBodyAdjust" class="sec-toggle-chk" data-sec-body="secBodyAdjust" aria-expanded="false" /><span class="toggle-track"><span class="toggle-thumb"></span></span></label></div>
+            <div class="sec-collapse-body is-collapsed" id="secBodyAdjust" hidden>
             <div class="slider-field">
               <div class="slider-head">
                 <label for="qualityRange">Compression Quality</label>
@@ -370,7 +370,7 @@
           <!-- Stamps -->
           <div class="control-group">
             <div class="sec-switch-hdr"><span class="sec-switch-title">Name &amp; Date Stamp (Optional)</span><label class="sec-pill-switch" for="chk_secBodyStamp" aria-label="Toggle secBodyStamp"><input type="checkbox" id="chk_secBodyStamp" class="sec-toggle-chk" data-sec-body="secBodyStamp" aria-expanded="false" /><span class="toggle-track"><span class="toggle-thumb"></span></span></label></div>
-            <div class="sec-collapse-body" id="secBodyStamp" hidden>
+            <div class="sec-collapse-body is-collapsed" id="secBodyStamp" hidden>
             <div class="grid-2col">
               <div class="field">
                 <label for="stampName">Candidate Name</label>
@@ -387,7 +387,7 @@
           <!-- v20: Portal Rejection Guard & Exam File-Name Generator -->
           <div class="control-group">
             <div class="sec-switch-hdr"><span class="sec-switch-title">Portal Rejection Guard &amp; File Naming</span><label class="sec-pill-switch" for="chk_secBodyGuard" aria-label="Toggle secBodyGuard"><input type="checkbox" id="chk_secBodyGuard" class="sec-toggle-chk" data-sec-body="secBodyGuard" aria-expanded="false" /><span class="toggle-track"><span class="toggle-thumb"></span></span></label></div>
-            <div class="sec-collapse-body" id="secBodyGuard" hidden>
+            <div class="sec-collapse-body is-collapsed" id="secBodyGuard" hidden>
             <div class="guard-badge" id="rejectionGuardBadge">Upload photo/sign to check quality &amp; ratio</div>
             <div class="grid-2col">
               <div class="field">
