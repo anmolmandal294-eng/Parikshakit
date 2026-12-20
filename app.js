@@ -3435,33 +3435,22 @@
   });
 
   // Activate custom dropdowns across the entire app
-
-  // ---- v21: ON-DEMAND SECTION COLLAPSE TOGGLES ----
-  document.querySelectorAll('.sec-toggle-hdr').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const id = btn.dataset.secBody;
-      const body = id ? document.getElementById(id) : null;
-      if (!body) return;
-      const nextOpen = body.hidden;
-      body.hidden = !nextOpen;
-      btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
-    });
+  // ---- v23: RELIABLE STUDIO SECTION PILL TOGGLE HANDLER ----
+  function syncSectionToggle(chk) {
+    if (!chk) return;
+    const id = chk.dataset.secBody;
+    const body = id ? document.getElementById(id) : null;
+    if (!body) return;
+    const isOn = Boolean(chk.checked);
+    body.hidden = !isOn;
+    body.style.display = isOn ? 'grid' : 'none';
+    chk.setAttribute('aria-expanded', isOn ? 'true' : 'false');
+  }
+  document.addEventListener('change', e => {
+    const chk = e.target && e.target.closest && e.target.closest('.sec-toggle-chk');
+    if (chk) syncSectionToggle(chk);
   });
-
-
-  // ---- v22: UNIVERSAL SECTION PILL TOGGLE HANDLER ----
-  document.querySelectorAll('.sec-toggle-chk').forEach(chk => {
-    const sync = () => {
-      const id = chk.dataset.secBody;
-      const body = id ? document.getElementById(id) : null;
-      if (!body) return;
-      body.hidden = !chk.checked;
-      chk.setAttribute('aria-expanded', chk.checked ? 'true' : 'false');
-    };
-    chk.addEventListener('change', sync);
-    sync();
-  });
-
+  document.querySelectorAll('.sec-toggle-chk').forEach(syncSectionToggle);
   enhanceCustomSelects();
 
   // ---- PWA Service Worker ----

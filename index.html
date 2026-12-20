@@ -156,9 +156,8 @@
 
           <!-- Preset & Format -->
           <div class="control-group">
-            <div class="sec-switch-hdr"><span class="sec-switch-title">Dimensions &amp; Format</span><label class="sec-pill-switch" aria-label="Toggle secBodyDims"><input type="checkbox" class="sec-toggle-chk" data-sec-body="secBodyDims" aria-expanded="true" checked /><span class="toggle-track"><span class="toggle-thumb"></span></span></label></div>
-            <div class="sec-collapse-body" id="secBodyDims">
-            <div class="grid-2col">
+            <span class="group-title">Dimensions &amp; Format</span>
+                        <div class="grid-2col">
               <div class="field">
                 <label>Exam Preset</label>
                 <button type="button" class="preset-trigger" id="presetTrigger" aria-haspopup="dialog" aria-expanded="false">
@@ -203,7 +202,7 @@
 
           <!-- Crop & Framing -->
           <div class="control-group">
-            <div class="sec-switch-hdr"><span class="sec-switch-title">Auto Biometric Passport Framing (35×45 mm)</span><label class="sec-pill-switch" aria-label="Toggle secBodyBio"><input type="checkbox" class="sec-toggle-chk" data-sec-body="secBodyBio" aria-expanded="false" /><span class="toggle-track"><span class="toggle-thumb"></span></span></label></div>
+            <div class="sec-switch-hdr"><span class="sec-switch-title">Auto Biometric Passport Framing (35×45 mm)</span><label class="sec-pill-switch" for="chk_secBodyBio" aria-label="Toggle secBodyBio"><input type="checkbox" id="chk_secBodyBio" class="sec-toggle-chk" data-sec-body="secBodyBio" aria-expanded="false" /><span class="toggle-track"><span class="toggle-thumb"></span></span></label></div>
             <div class="sec-collapse-body" id="secBodyBio" hidden>
             <label class="toggle-row" for="bioAutoToggle">
               <div class="toggle-copy">
@@ -270,7 +269,7 @@
 
           <!-- Background Remover & Color Changer -->
           <div class="control-group">
-            <div class="sec-switch-hdr"><span class="sec-switch-title">Background Remover &amp; Exam Colour</span><label class="sec-pill-switch" aria-label="Toggle secBodyBg"><input type="checkbox" class="sec-toggle-chk" data-sec-body="secBodyBg" aria-expanded="false" /><span class="toggle-track"><span class="toggle-thumb"></span></span></label></div>
+            <div class="sec-switch-hdr"><span class="sec-switch-title">Background Remover &amp; Exam Colour</span><label class="sec-pill-switch" for="chk_secBodyBg" aria-label="Toggle secBodyBg"><input type="checkbox" id="chk_secBodyBg" class="sec-toggle-chk" data-sec-body="secBodyBg" aria-expanded="false" /><span class="toggle-track"><span class="toggle-thumb"></span></span></label></div>
             <div class="sec-collapse-body" id="secBodyBg" hidden>
             <label class="toggle-row" for="bgRemoveToggle">
               <div class="toggle-copy">
@@ -370,7 +369,7 @@
 
           <!-- Stamps -->
           <div class="control-group">
-            <div class="sec-switch-hdr"><span class="sec-switch-title">Name &amp; Date Stamp (Optional)</span><label class="sec-pill-switch" aria-label="Toggle secBodyStamp"><input type="checkbox" class="sec-toggle-chk" data-sec-body="secBodyStamp" aria-expanded="false" /><span class="toggle-track"><span class="toggle-thumb"></span></span></label></div>
+            <div class="sec-switch-hdr"><span class="sec-switch-title">Name &amp; Date Stamp (Optional)</span><label class="sec-pill-switch" for="chk_secBodyStamp" aria-label="Toggle secBodyStamp"><input type="checkbox" id="chk_secBodyStamp" class="sec-toggle-chk" data-sec-body="secBodyStamp" aria-expanded="false" /><span class="toggle-track"><span class="toggle-thumb"></span></span></label></div>
             <div class="sec-collapse-body" id="secBodyStamp" hidden>
             <div class="grid-2col">
               <div class="field">
@@ -387,7 +386,7 @@
 
           <!-- v20: Portal Rejection Guard & Exam File-Name Generator -->
           <div class="control-group">
-            <div class="sec-switch-hdr"><span class="sec-switch-title">Portal Rejection Guard &amp; File Naming</span><label class="sec-pill-switch" aria-label="Toggle secBodyGuard"><input type="checkbox" class="sec-toggle-chk" data-sec-body="secBodyGuard" aria-expanded="false" /><span class="toggle-track"><span class="toggle-thumb"></span></span></label></div>
+            <div class="sec-switch-hdr"><span class="sec-switch-title">Portal Rejection Guard &amp; File Naming</span><label class="sec-pill-switch" for="chk_secBodyGuard" aria-label="Toggle secBodyGuard"><input type="checkbox" id="chk_secBodyGuard" class="sec-toggle-chk" data-sec-body="secBodyGuard" aria-expanded="false" /><span class="toggle-track"><span class="toggle-thumb"></span></span></label></div>
             <div class="sec-collapse-body" id="secBodyGuard" hidden>
             <div class="guard-badge" id="rejectionGuardBadge">Upload photo/sign to check quality &amp; ratio</div>
             <div class="grid-2col">
