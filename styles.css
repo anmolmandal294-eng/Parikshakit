@@ -2493,3 +2493,110 @@ canvas {
 #cvBiodataForm[hidden] {
   display: none !important;
 }
+
+
+/* ===== v18: SIGNATURE POSITION FIX & ALL-DEVICE PREVIEW POLISH ===== */
+.cv-decl-sec {
+  margin-top: 22px;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+.cv-decl-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  margin-top: 14px;
+  font-size: 11px;
+  color: #334155;
+  width: 100%;
+}
+.cv-decl-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.45;
+  padding-bottom: 14px;
+}
+.cv-sig-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 170px;
+  margin-left: auto;
+  text-align: center;
+}
+.cv-sig-space {
+  height: 36px;
+  width: 100%;
+}
+.cv-sig-line {
+  width: 100%;
+  border-top: 1.5px solid #334155;
+  margin-bottom: 4px;
+}
+.cv-sig-name {
+  font-size: 11.2px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.25;
+}
+.cv-sig-lbl {
+  font-size: 9.8px;
+  font-weight: 600;
+  color: #64748b;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+
+/* Smooth horizontal & vertical scroll & crisp centering for Resume/Biodata/OMR previews */
+#cvStage,
+#omrStage {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  text-align: center;
+}
+.cv-sheet {
+  text-align: left;
+}
+.cv-sheet .cv-pad {
+  display: flex;
+  flex-direction: column;
+  min-height: 1018px;
+}
+.cv-sheet .cv-pad .cv-decl-sec {
+  margin-top: auto;
+  padding-top: 18px;
+}
+.cv-sheet .cv-main-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 1018px;
+}
+.cv-sheet .cv-main-col .cv-decl-sec {
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+/* Clean mobile & tablet fit */
+@media (max-width: 680px) {
+  .workspace {
+    padding: 12px 10px 28px;
+  }
+  .section-intro h1 {
+    font-size: 1.18rem;
+  }
+  .section-intro p {
+    font-size: 0.82rem;
+  }
+  .card.inspector {
+    padding: 14px;
+  }
+  .cv-tpl-grid,
+  .paper-cards-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 10px;
+  }
+}

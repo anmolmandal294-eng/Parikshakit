@@ -2063,16 +2063,29 @@
 
   // ---- TAB 5: RESUME & BIODATA STUDIO ----
   const CV_TEMPLATES = [
-    // Resume templates
-    { id: 'res_teacher', mode: 'resume', name: 'Teacher / Academic Resume', badge: 'TEACHER', tagClass: 'csc', accent: '#1d4ed8', desc: 'School & college teaching — highlights qualification, subjects & skills.' },
-    { id: 'res_corp',    mode: 'resume', name: 'Private Job / Corporate', badge: 'CORPORATE', tagClass: 'a', accent: '#0f172a', desc: 'Two-column modern sidebar layout for office, bank & sales jobs.' },
-    { id: 'res_fresher', mode: 'resume', name: 'Fresher / Student Resume', badge: 'FRESHER', tagClass: 'lab', accent: '#047857', desc: 'Clean education-first ATS-friendly design for first-time job seekers.' },
-    { id: 'res_tech',    mode: 'resume', name: 'Technical / Developer CV', badge: 'TECH / IT', tagClass: 'a', accent: '#6d28d9', desc: 'Highlights skills chips, certifications, projects & GitHub links.' },
-    { id: 'res_govt',    mode: 'resume', name: 'Government / Offline Form', badge: 'GOVT B&W', tagClass: 'office', accent: '#111827', desc: 'Classic black-and-white serif layout ideal for offline applications.' },
-    // Biodata templates
-    { id: 'bio_trad',    mode: 'biodata', name: 'Marriage — Traditional Royal', badge: 'SHADI ROYAL', tagClass: 'lab', accent: '#9f1239', desc: 'Double gold-maroon border with auspicious header & family details.' },
-    { id: 'bio_mod',     mode: 'biodata', name: 'Marriage — Modern Minimal', badge: 'MODERN', tagClass: 'a', accent: '#047857', desc: 'Clean card-based layout with gradient banner & crisp portrait frame.' },
-    { id: 'bio_gen',     mode: 'biodata', name: 'General / Personal Biodata', badge: 'PERSONAL', tagClass: 'office', accent: '#1d4ed8', desc: 'Simple clean personal biodata for school, college & local forms.' }
+    // 12 Indian Resume Formats
+    { id: 'res_teacher',   mode: 'resume', name: 'Teacher / Academic Resume',    badge: 'TEACHER',   tagClass: 'csc',    accent: '#1d4ed8', desc: 'School & college teaching — qualification, subjects & skills.' },
+    { id: 'res_chrono',    mode: 'resume', name: 'Chronological (Experienced)',  badge: 'POPULAR',   tagClass: 'a',      accent: '#0f172a', desc: 'Most used in India — latest job & education listed first.' },
+    { id: 'res_func',      mode: 'resume', name: 'Functional (Skills-Based)',    badge: 'SKILLS',    tagClass: 'lab',    accent: '#047857', desc: 'Focuses on key skills & abilities — great for career shifts.' },
+    { id: 'res_combo',     mode: 'resume', name: 'Combination (Hybrid CV)',      badge: 'HYBRID',    tagClass: 'a',      accent: '#1e40af', desc: 'Balanced skills highlight + reverse-chronological experience.' },
+    { id: 'res_ats',       mode: 'resume', name: 'ATS-Friendly Simple Resume',   badge: 'ATS CLEAN', tagClass: 'office', accent: '#111827', desc: 'Clean single-column format ideal for Naukri / MNC portals.' },
+    { id: 'res_fresher',   mode: 'resume', name: 'Fresher / Student Resume',     badge: 'FRESHER',   tagClass: 'lab',    accent: '#047857', desc: 'Education-first 1-page design for campus & first jobs.' },
+    { id: 'res_corp',      mode: 'resume', name: 'Private Job / Corporate',      badge: 'CORPORATE', tagClass: 'a',      accent: '#0f172a', desc: 'Modern two-column sidebar for office, bank & corporate roles.' },
+    { id: 'res_tech',      mode: 'resume', name: 'Technical / IT Developer CV',  badge: 'TECH / IT', tagClass: 'a',      accent: '#6d28d9', desc: 'Highlights tech stack chips, projects, certs & GitHub links.' },
+    { id: 'res_govt',      mode: 'resume', name: 'Government / Offline Form',    badge: 'GOVT B&W',  tagClass: 'office', accent: '#111827', desc: 'Classic black-and-white serif format for offline govt forms.' },
+    { id: 'res_nursing',   mode: 'resume', name: 'Medical / Nursing Resume',     badge: 'MEDICAL',   tagClass: 'csc',    accent: '#0f766e', desc: 'Clean clinical layout for nursing, pharma & hospital jobs.' },
+    { id: 'res_sales',     mode: 'resume', name: 'Sales / Marketing / Executive',badge: 'SALES',     tagClass: 'office', accent: '#b45309', desc: 'Two-column executive layout for sales, FMCG & management.' },
+    { id: 'res_freelance', mode: 'resume', name: 'Freelance / Creative CV',      badge: 'CREATIVE',  tagClass: 'lab',    accent: '#be185d', desc: 'Modern layout for designers, creators & freelance work.' },
+
+    // 8 Indian Biodata Formats
+    { id: 'bio_trad',    mode: 'biodata', name: 'Hindu Marriage — Royal',       badge: 'HINDU',     tagClass: 'lab',    accent: '#9f1239', defaultMotto: '॥ श्री गणेशाय नमः ॥',       defaultTitle: 'MARRIAGE BIODATA', desc: 'Double maroon-gold border with Ganesh header & family details.' },
+    { id: 'bio_muslim',  mode: 'biodata', name: 'Muslim Marriage — Nikah',      badge: 'NIKAH',     tagClass: 'csc',    accent: '#047857', defaultMotto: 'بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ', defaultTitle: 'MARRIAGE BIODATA', desc: 'Elegant emerald royal border tailored for Muslim Nikah proposals.' },
+    { id: 'bio_christ',  mode: 'biodata', name: 'Christian Marriage Biodata',   badge: 'CHRISTIAN', tagClass: 'a',      accent: '#1d4ed8', defaultMotto: 'With the Grace of God',      defaultTitle: 'MARRIAGE BIODATA', desc: 'Graceful blue-gold minimal layout for Christian families.' },
+    { id: 'bio_sikh',    mode: 'biodata', name: 'Sikh / Punjabi Biodata',       badge: 'SIKH',      tagClass: 'office', accent: '#b45309', defaultMotto: 'ੴ ਸਤਿ ਨਾਮੁ',                defaultTitle: 'MARRIAGE BIODATA', desc: 'Warm royal gold frame crafted for Sikh marriage biodata.' },
+    { id: 'bio_jain',    mode: 'biodata', name: 'Jain / Buddhist Biodata',      badge: 'JAIN',      tagClass: 'lab',    accent: '#6d28d9', defaultMotto: '॥ णमो अरिहंताणं ॥',          defaultTitle: 'MARRIAGE BIODATA', desc: 'Clean serene layout for Jain & Buddhist community proposals.' },
+    { id: 'bio_mod',     mode: 'biodata', name: 'Marriage — Modern Minimal',    badge: 'MODERN',    tagClass: 'a',      accent: '#0f172a', defaultMotto: '',                           defaultTitle: 'MARRIAGE BIODATA', desc: 'Sleek card-style layout with gradient header & portrait frame.' },
+    { id: 'bio_nophoto', mode: 'biodata', name: 'Marriage — Without Photo',     badge: 'NO PHOTO',  tagClass: 'office', accent: '#9f1239', defaultMotto: '॥ श्री गणेशाय नमः ॥',       defaultTitle: 'MARRIAGE BIODATA', desc: 'Privacy-first biodata format without photo box.' },
+    { id: 'bio_gen',     mode: 'biodata', name: 'General / Personal Biodata',   badge: 'PERSONAL',  tagClass: 'csc',    accent: '#1d4ed8', defaultMotto: '',                           defaultTitle: 'PERSONAL BIODATA', desc: 'Simple clean biodata for school, college & local forms.' }
   ];
 
   const cvLayout = document.getElementById('cvLayout');
@@ -2154,7 +2167,7 @@
       const langs = val('cvLangs');
       const place = val('cvDeclPlace');
 
-      const photoTag = cvPhotoDataUrl ? `<img src="${cvPhotoDataUrl}" alt="Photo" class="cv-photo" />` : '';
+      const photoTag = (cvPhotoDataUrl && activeCvTpl.id !== 'bio_nophoto') ? `<img src="${cvPhotoDataUrl}" alt="Photo" class="cv-photo" />` : '';
 
       const eduTable = eduLines.length ? `
         <table class="cv-edu-table">
@@ -2168,17 +2181,25 @@
         </table>` : '';
 
       const declBlock = `
-        <div class="cv-sec" style="margin-top:16px;">
+        <div class="cv-sec cv-decl-sec">
           <div class="cv-sec-title">Declaration</div>
           <p class="cv-text">I hereby declare that all the information furnished above is true and correct to the best of my knowledge and belief.</p>
           <div class="cv-decl-row">
-            <div>${place ? `<strong>Place:</strong> ${esc(place)}<br>` : ''}<strong>Date:</strong> ${new Date().toLocaleDateString('en-IN')}</div>
-            <div class="cv-sig-block">${esc(name)}</div>
+            <div class="cv-decl-meta">
+              ${place ? `<div><strong>Place:</strong> ${esc(place)}</div>` : ''}
+              <div><strong>Date:</strong> ${new Date().toLocaleDateString('en-IN')}</div>
+            </div>
+            <div class="cv-sig-wrap">
+              <div class="cv-sig-space" aria-hidden="true"></div>
+              <div class="cv-sig-line"></div>
+              <div class="cv-sig-name">(${esc(name)})</div>
+              <div class="cv-sig-lbl">Signature</div>
+            </div>
           </div>
         </div>`;
 
       // Two-column Corporate / Tech Sidebar layout
-      if (activeCvTpl.id === 'res_corp' || activeCvTpl.id === 'res_tech') {
+      if (activeCvTpl.id === 'res_corp' || activeCvTpl.id === 'res_tech' || activeCvTpl.id === 'res_sales' || activeCvTpl.id === 'res_freelance') {
         const contactItems = [
           phone ? `<div>📞 ${esc(phone)}</div>` : '',
           email ? `<div>✉️ ${esc(email)}</div>` : '',
@@ -2258,7 +2279,7 @@
       const motto = val('bioTopMotto');
       const title = val('bioDocTitle') || (activeCvTpl.id === 'bio_gen' ? 'PERSONAL BIODATA' : 'MARRIAGE BIODATA');
       const name = val('bioName') || 'FULL NAME';
-      const photoTag = cvPhotoDataUrl ? `<img src="${cvPhotoDataUrl}" alt="Photo" class="cv-photo" />` : '';
+      const photoTag = (cvPhotoDataUrl && activeCvTpl.id !== 'bio_nophoto') ? `<img src="${cvPhotoDataUrl}" alt="Photo" class="cv-photo" />` : '';
 
       const pRows = [
         kvRow('Full Name', val('bioName')),
@@ -2426,6 +2447,12 @@
           if (!found) return;
           activeCvTpl = found;
           cvAccent = found.accent;
+          if (found.mode === 'biodata') {
+            const mEl = document.getElementById('bioTopMotto');
+            const tEl = document.getElementById('bioDocTitle');
+            if (mEl && typeof found.defaultMotto === 'string') mEl.value = found.defaultMotto;
+            if (tEl && typeof found.defaultTitle === 'string') tEl.value = found.defaultTitle;
+          }
           document.querySelectorAll('#cvAccentDots .cv-dot').forEach(d => {
             d.classList.toggle('active', d.dataset.accent === cvAccent);
           });
