@@ -156,7 +156,8 @@
 
           <!-- Preset & Format -->
           <div class="control-group">
-            <span class="group-title">Dimensions &amp; Format</span>
+            <div class="sec-switch-hdr"><span class="sec-switch-title">Dimensions &amp; Format</span><label class="sec-pill-switch" aria-label="Toggle secBodyDims"><input type="checkbox" class="sec-toggle-chk" data-sec-body="secBodyDims" aria-expanded="true" checked /><span class="toggle-track"><span class="toggle-thumb"></span></span></label></div>
+            <div class="sec-collapse-body" id="secBodyDims">
             <div class="grid-2col">
               <div class="field">
                 <label>Exam Preset</label>
@@ -198,10 +199,12 @@
               </div>
             </div>
           </div>
+          </div>
 
           <!-- Crop & Framing -->
           <div class="control-group">
-            <span class="group-title">Auto Biometric Passport Framing (35×45 mm)</span>
+            <div class="sec-switch-hdr"><span class="sec-switch-title">Auto Biometric Passport Framing (35×45 mm)</span><label class="sec-pill-switch" aria-label="Toggle secBodyBio"><input type="checkbox" class="sec-toggle-chk" data-sec-body="secBodyBio" aria-expanded="false" /><span class="toggle-track"><span class="toggle-thumb"></span></span></label></div>
+            <div class="sec-collapse-body" id="secBodyBio" hidden>
             <label class="toggle-row" for="bioAutoToggle">
               <div class="toggle-copy">
                 <strong>Auto Face Align &amp; Straighten</strong>
@@ -263,10 +266,12 @@
               <input type="range" id="cropRotate" min="-25" max="25" step="0.5" value="0" />
             </div>
           </div>
+          </div>
 
           <!-- Background Remover & Color Changer -->
           <div class="control-group">
-            <span class="group-title">Background Remover &amp; Exam Colour</span>
+            <div class="sec-switch-hdr"><span class="sec-switch-title">Background Remover &amp; Exam Colour</span><label class="sec-pill-switch" aria-label="Toggle secBodyBg"><input type="checkbox" class="sec-toggle-chk" data-sec-body="secBodyBg" aria-expanded="false" /><span class="toggle-track"><span class="toggle-thumb"></span></span></label></div>
+            <div class="sec-collapse-body" id="secBodyBg" hidden>
             <label class="toggle-row" for="bgRemoveToggle">
               <div class="toggle-copy">
                 <strong>AI Background Remover (No API)</strong>
@@ -319,10 +324,12 @@
               </div>
             </div>
           </div>
+          </div>
 
           <!-- Adjustments -->
           <div class="control-group">
-            <span class="group-title">Adjustments</span>
+            <button type="button" class="sec-toggle-hdr" data-sec-body="secBodyAdjust" aria-expanded="false"><span>Adjustments</span><svg class="sec-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="sec-collapse-body" id="secBodyAdjust" hidden>
             <div class="slider-field">
               <div class="slider-head">
                 <label for="qualityRange">Compression Quality</label>
@@ -359,10 +366,12 @@
               </label>
             </div>
           </div>
+          </div>
 
           <!-- Stamps -->
           <div class="control-group">
-            <span class="group-title">Name &amp; Date Stamp (Optional)</span>
+            <div class="sec-switch-hdr"><span class="sec-switch-title">Name &amp; Date Stamp (Optional)</span><label class="sec-pill-switch" aria-label="Toggle secBodyStamp"><input type="checkbox" class="sec-toggle-chk" data-sec-body="secBodyStamp" aria-expanded="false" /><span class="toggle-track"><span class="toggle-thumb"></span></span></label></div>
+            <div class="sec-collapse-body" id="secBodyStamp" hidden>
             <div class="grid-2col">
               <div class="field">
                 <label for="stampName">Candidate Name</label>
@@ -374,10 +383,12 @@
               </div>
             </div>
           </div>
+          </div>
 
           <!-- v20: Portal Rejection Guard & Exam File-Name Generator -->
           <div class="control-group">
-            <span class="group-title">Portal Rejection Guard &amp; File Naming</span>
+            <div class="sec-switch-hdr"><span class="sec-switch-title">Portal Rejection Guard &amp; File Naming</span><label class="sec-pill-switch" aria-label="Toggle secBodyGuard"><input type="checkbox" class="sec-toggle-chk" data-sec-body="secBodyGuard" aria-expanded="false" /><span class="toggle-track"><span class="toggle-thumb"></span></span></label></div>
+            <div class="sec-collapse-body" id="secBodyGuard" hidden>
             <div class="guard-badge" id="rejectionGuardBadge">Upload photo/sign to check quality &amp; ratio</div>
             <div class="grid-2col">
               <div class="field">
@@ -398,6 +409,7 @@
               <code id="portalFileNamePreview">parikshakit-413x531.jpg</code>
               <button type="button" class="btn btn-secondary" id="copyFileNameBtn" style="height:32px;padding:0 10px;font-size:0.75rem;">Copy Name</button>
             </div>
+          </div>
           </div>
 
           <!-- Action Row -->
@@ -490,6 +502,7 @@
                 <span>Landscape</span>
               </button>
             </div>
+          
           </div>
 
           <div class="control-group">
@@ -536,6 +549,7 @@
               <input type="checkbox" id="calibrationRulerToggle" class="toggle-input" checked />
               <span class="toggle-track"><span class="toggle-thumb"></span></span>
             </label>
+          
           </div>
 
           <div class="control-group">
@@ -569,6 +583,7 @@
                 <input type="range" id="a4BgTolerance" min="10" max="95" value="40" />
               </div>
             </div>
+          
           </div>
 
           <div class="action-bar">
@@ -660,6 +675,7 @@
                 <option value="horizontal">Side by Side</option>
               </select>
             </div>
+          
           </div>
 
           <div class="action-bar">
@@ -763,6 +779,7 @@
                 <input type="text" id="omrInstEmail" placeholder="e.g. info@academy.in" value="" />
               </div>
             </div>
+          
           </div>
 
           <!-- Sheet Configuration -->
@@ -824,6 +841,7 @@
                 <span class="toggle-track"><span class="toggle-thumb"></span></span>
               </label>
             </div>
+          
           </div>
 
           <div class="action-bar">
@@ -1145,7 +1163,8 @@
                     </select>
                   </div>
                 </div>
-              </div>
+              
+          </div>
 
               <div class="control-group">
                 <span class="group-title">Split / Extract Page Range (Optional)</span>
@@ -1153,7 +1172,8 @@
                   <label for="pdfRangeInput">Pages (e.g. 1-2, 4 — blank = all)</label>
                   <input type="text" id="pdfRangeInput" placeholder="All pages" />
                 </div>
-              </div>
+              
+          </div>
               <div class="action-bar">
                 <button type="button" class="btn btn-primary btn-grow" id="pdfGenerateBtn">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -1250,7 +1270,8 @@
                 <button type="button" class="btn btn-secondary" id="idPrintBtn" disabled>Print Sheet</button>
               </div>
               <p class="helper-note" id="idStatus">Official PVC/CR80 card dimensions with dashed cut lines.</p>
-            </div>
+            
+          </div>
           </div>
 
           <div class="card preview-panel">

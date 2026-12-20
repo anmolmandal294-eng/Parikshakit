@@ -3435,6 +3435,33 @@
   });
 
   // Activate custom dropdowns across the entire app
+
+  // ---- v21: ON-DEMAND SECTION COLLAPSE TOGGLES ----
+  document.querySelectorAll('.sec-toggle-hdr').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.secBody;
+      const body = id ? document.getElementById(id) : null;
+      if (!body) return;
+      const nextOpen = body.hidden;
+      body.hidden = !nextOpen;
+      btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+    });
+  });
+
+
+  // ---- v22: UNIVERSAL SECTION PILL TOGGLE HANDLER ----
+  document.querySelectorAll('.sec-toggle-chk').forEach(chk => {
+    const sync = () => {
+      const id = chk.dataset.secBody;
+      const body = id ? document.getElementById(id) : null;
+      if (!body) return;
+      body.hidden = !chk.checked;
+      chk.setAttribute('aria-expanded', chk.checked ? 'true' : 'false');
+    };
+    chk.addEventListener('change', sync);
+    sync();
+  });
+
   enhanceCustomSelects();
 
   // ---- PWA Service Worker ----

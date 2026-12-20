@@ -3002,3 +3002,78 @@ button:active, .btn:active, .mt-tab:active, .fpill:active {
     visibility: visible !important;
   }
 }
+
+
+/* ===== v21: CLEAN COLLAPSIBLE SECTION TOGGLES (ON-DEMAND UI) ===== */
+.sec-toggle-hdr {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 2px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-align: left;
+  transition: color 0.14s ease;
+}
+.sec-toggle-hdr:hover { color: var(--text); }
+.sec-toggle-hdr[aria-expanded="true"] { color: #0f172a; }
+.sec-chev {
+  flex-shrink: 0;
+  transition: transform 0.18s ease;
+  color: #64748b;
+}
+.sec-toggle-hdr[aria-expanded="true"] .sec-chev {
+  transform: rotate(180deg);
+  color: #0f172a;
+}
+.sec-collapse-body {
+  display: grid;
+  gap: 10px;
+  padding-top: 4px;
+}
+.sec-collapse-body[hidden] {
+  display: none !important;
+}
+
+
+/* ===== v22: INDIVIDUAL PILL TOGGLE SWITCHES FOR EVERY SECTION ===== */
+.sec-switch-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 0;
+}
+.sec-switch-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.sec-pill-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.sec-pill-switch .sec-toggle-chk {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.sec-pill-switch .toggle-track {
+  width: 38px;
+  height: 22px;
+}
