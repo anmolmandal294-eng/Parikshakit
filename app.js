@@ -3284,22 +3284,177 @@
     }
   });
 
-  // ---- SUB-TOOL 3: ID CARD PRINT FORMATTER (Exact 85.6 × 54 mm CR80) ----
+  // ---- SUB-TOOL 3: ID CARD PRINT FORMATTER (v25: Front ✓/✕ -> Back ✓/✕ -> Final Sheet) ----
   const idFrontInput = document.getElementById('idFrontInput');
   const idBackInput = document.getElementById('idBackInput');
+  const idStepFrontBox = document.getElementById('idStepFrontBox');
+  const idStepBackBox = document.getElementById('idStepBackBox');
   const idControlsWrap = document.getElementById('idControlsWrap');
+  const idFrontActionPair = document.getElementById('idFrontActionPair');
+  const idBackActionPair = document.getElementById('idBackActionPair');
+  const idFrontReEditBtn = document.getElementById('idFrontReEditBtn');
+  const idBackReEditBtn = document.getElementById('idBackReEditBtn');
+  const idChipFront = document.getElementById('idChipFront');
+  const idChipBack = document.getElementById('idChipBack');
+  const idChipSheet = document.getElementById('idChipSheet');
+  const idPreviewTitle = document.getElementById('idPreviewTitle');
   const idPaperSelect = document.getElementById('idPaperSelect');
   const idLayoutSelect = document.getElementById('idLayoutSelect');
+  const idCropCanvas = document.getElementById('idCropCanvas');
   const idCardCanvas = document.getElementById('idCardCanvas');
   const idDownloadBtn = document.getElementById('idDownloadBtn');
   const idPrintBtn = document.getElementById('idPrintBtn');
   const idOutputChip = document.getElementById('idOutputChip');
+
+  let idFrontRaw = null, idBackRaw = null;
   let idFrontImg = null, idBackImg = null;
-  drawPlaceholder(idCardCanvas, 'ID Card Print Sheet', 'Upload Front & Back card photos');
+  let idFrontCorners = [], idBackCorners = [];
+  let idActiveSide = null; // 'front' | 'back' | null
+  let idDragIdx = -1;
+  drawPlaceholder(idCardCanvas, 'ID Card Print Sheet', 'Upload Front side to crop & straighten');
+
+  function getActiveIdRaw() { return idActiveSide === 'front' ? idFrontRaw : idActiveSide === 'back' ? idBackRaw : null; }
+  function getActiveIdCorners() { return idActiveSide === 'front' ? idFrontCorners : idBackCorners; }
+
+  function drawIdCropOverlay() {
+    const img = getActiveIdRaw();
+    const corners = getActiveIdCorners();
+    if (!img || !idCropCanvas || !corners || corners.length !== 4) return;
+    idCardCanvas.hidden = true;
+    idCropCanvas.hidden = false;
+    const maxW = 540;
+    const sc = Math.min(1, maxW / img.naturalWidth);
+    const dw = Math.round(img.naturalWidth * sc);
+    const dh = Math.round(img.naturalHeight * sc);
+    idCropCanvas.width = dw;
+    idCropCanvas.height = dh;
+    const ctx = idCropCanvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, dw, dh);
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+    ctx.beginPath();
+    ctx.rect(0, 0, dw, dh);
+    const pts = corners.map(c => ({ x: c.x * dw, y: c.y * dh }));
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.closePath();
+    ctx.fill('evenodd');
+    ctx.restore();
+
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.closePath();
+    ctx.stroke();
+
+    pts.forEach((p, i) => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 12, 0, Math.PI * 2);
+      ctx.fillStyle = idDragIdx === i ? '#059669' : '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#059669';
+      ctx.stroke();
+    });
+    idPreviewTitle.textContent = idActiveSide === 'front' ? 'Drag 4 corners on Front Side' : 'Drag 4 corners on Back Side';
+    idOutputChip.textContent = 'Adjust corners then tap ✓ Done';
+  }
+
+  function warpIdCardToImage(img, corners, cb) {
+    // Downscale huge phone camera photos first so mobile browser stays fast
+    const maxIn = 1400;
+    const scaleIn = Math.min(1, maxIn / Math.max(img.naturalWidth, img.naturalHeight));
+    const iw = Math.max(200, Math.round(img.naturalWidth * scaleIn));
+    const ih = Math.max(200, Math.round(img.naturalHeight * scaleIn));
+    const sCanvas = document.createElement('canvas');
+    sCanvas.width = iw; sCanvas.height = ih;
+    const sctx = sCanvas.getContext('2d');
+    sctx.drawImage(img, 0, 0, iw, ih);
+    const srcData = sctx.getImageData(0, 0, iw, ih).data;
+
+    const outW = 1012; // Exact CR80 aspect (85.6 x 54 mm)
+    const outH = 638;
+    const srcPts = corners.map(c => ({ x: c.x * iw, y: c.y * ih }));
+    const dstPts = [
+      { x: 0, y: 0 }, { x: outW - 1, y: 0 },
+      { x: outW - 1, y: outH - 1 }, { x: 0, y: outH - 1 }
+    ];
+    const H = computeHomography(srcPts, dstPts);
+
+    const outC = document.createElement('canvas');
+    outC.width = outW; outC.height = outH;
+    const octx = outC.getContext('2d');
+    const outImg = octx.createImageData(outW, outH);
+    const dst = outImg.data;
+    for (let y = 0; y < outH; y++) {
+      for (let x = 0; x < outW; x++) {
+        const denom = H[6] * x + H[7] * y + 1;
+        const sx = Math.round((H[0] * x + H[1] * y + H[2]) / denom);
+        const sy = Math.round((H[3] * x + H[4] * y + H[5]) / denom);
+        const di = (y * outW + x) * 4;
+        if (sx >= 0 && sx < iw && sy >= 0 && sy < ih) {
+          const si = (sy * iw + sx) * 4;
+          dst[di] = srcData[si]; dst[di + 1] = srcData[si + 1]; dst[di + 2] = srcData[si + 2]; dst[di + 3] = 255;
+        } else {
+          dst[di] = dst[di + 1] = dst[di + 2] = 255; dst[di + 3] = 255;
+        }
+      }
+    }
+    octx.putImageData(outImg, 0, 0);
+    const im = new Image();
+    im.onload = () => cb(im);
+    im.src = outC.toDataURL('image/jpeg', 0.93);
+  }
+
+  function getIdPtr(e) {
+    const r = idCropCanvas.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: Math.max(0.01, Math.min(0.99, (cx - r.left) / r.width)),
+      y: Math.max(0.01, Math.min(0.99, (cy - r.top) / r.height))
+    };
+  }
+  function onIdDown(e) {
+    if (!idActiveSide || idCropCanvas.hidden) return;
+    const pt = getIdPtr(e);
+    const corners = getActiveIdCorners();
+    let best = -1, bestD = 0.14;
+    corners.forEach((c, i) => {
+      const d = Math.hypot(c.x - pt.x, c.y - pt.y);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    if (best !== -1) { idDragIdx = best; e.preventDefault(); drawIdCropOverlay(); }
+  }
+  function onIdMove(e) {
+    if (idDragIdx === -1) return;
+    e.preventDefault();
+    getActiveIdCorners()[idDragIdx] = getIdPtr(e);
+    drawIdCropOverlay();
+  }
+  function onIdUp() {
+    if (idDragIdx !== -1) { idDragIdx = -1; drawIdCropOverlay(); }
+  }
+  if (idCropCanvas) {
+    idCropCanvas.addEventListener('mousedown', onIdDown);
+    window.addEventListener('mousemove', onIdMove);
+    window.addEventListener('mouseup', onIdUp);
+    idCropCanvas.addEventListener('touchstart', onIdDown, { passive: false });
+    window.addEventListener('touchmove', onIdMove, { passive: false });
+    window.addEventListener('touchend', onIdUp);
+  }
 
   function renderIdCardSheet() {
     if (!idFrontImg && !idBackImg) return;
+    idCropCanvas.hidden = true;
+    idCardCanvas.hidden = false;
     idControlsWrap.hidden = false;
+    idChipSheet.className = 'id-step-chip done';
+    idPreviewTitle.textContent = 'Final ID Card Print Preview';
+
     const is4x6 = idPaperSelect.value === '4x6';
     const wMm = is4x6 ? 152.4 : 210;
     const hMm = is4x6 ? 101.6 : 297;
@@ -3347,15 +3502,8 @@
       const actualH = Math.round(actualW * (54 / 85.6));
       const sx = Math.round((cw - (actualW * 2 + gap)) / 2);
       const sy = Math.round((ch - actualH) / (is4x6 ? 2 : 5));
-      if (idFrontImg) ctx.drawImage(idFrontImg, sx, sy, actualW, actualH);
-      if (idBackImg) ctx.drawImage(idBackImg, sx + actualW + gap, sy, actualW, actualH);
-      ctx.save();
-      ctx.strokeStyle = '#64748b';
-      ctx.setLineDash([7, 5]);
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(sx, sy, actualW, actualH);
-      ctx.strokeRect(sx + actualW + gap, sy, actualW, actualH);
-      ctx.restore();
+      drawCard(idFrontImg, sx, sy, 'Front Side');
+      drawCard(idBackImg, sx + actualW + gap, sy, 'Back Side');
     }
 
     idOutputChip.textContent = `${is4x6 ? '4×6 in' : 'A4'} · 85.6×54 mm`;
@@ -3363,36 +3511,146 @@
     idPrintBtn.disabled = false;
   }
 
+  // Front Upload -> Show Front Crop Overlay with ✓ / ✕
   idFrontInput.addEventListener('change', () => {
     const f = idFrontInput.files && idFrontInput.files[0];
     if (!f) return;
     loadImageFromFile(f, img => {
-      idFrontImg = img;
+      idFrontRaw = img;
+      idFrontCorners = autoDetectDocCorners(img);
+      idActiveSide = 'front';
       document.getElementById('idFrontEmpty').hidden = true;
       document.getElementById('idFrontFilled').hidden = false;
       document.getElementById('idFrontName').textContent = f.name;
-      renderIdCardSheet();
+      document.getElementById('idFrontMeta').textContent = 'Drag 4 dots & tap ✓ Done';
+      idFrontActionPair.hidden = false;
+      idFrontReEditBtn.hidden = true;
+      idChipFront.className = 'id-step-chip active';
+      drawIdCropOverlay();
     });
   });
+
+  document.getElementById('idFrontCrossBtn').addEventListener('click', () => {
+    idFrontRaw = null; idFrontImg = null; idFrontInput.value = '';
+    document.getElementById('idFrontEmpty').hidden = false;
+    document.getElementById('idFrontFilled').hidden = true;
+    idFrontActionPair.hidden = true;
+    idFrontReEditBtn.hidden = true;
+    idCropCanvas.hidden = true; idCardCanvas.hidden = false;
+    idChipFront.className = 'id-step-chip active';
+    idActiveSide = null;
+    drawPlaceholder(idCardCanvas, 'ID Card Print Sheet', 'Upload Front side to crop & straighten');
+  });
+
+  document.getElementById('idFrontTickBtn').addEventListener('click', () => {
+    if (!idFrontRaw) return;
+    idFrontActionPair.hidden = true;
+    idFrontReEditBtn.hidden = false;
+    idChipFront.className = 'id-step-chip processing';
+    idChipFront.textContent = '1. Front ⏳';
+    document.getElementById('idFrontMeta').textContent = 'Straightening in background...';
+    // Immediately unlock Back Side upload so user doesn't wait!
+    idStepBackBox.hidden = false;
+    idChipBack.className = 'id-step-chip active';
+    if (!idBackRaw) {
+      idCropCanvas.hidden = true;
+      idCardCanvas.hidden = false;
+      idActiveSide = null;
+      idPreviewTitle.textContent = 'Front processing — upload Back Side';
+    }
+    const rawRef = idFrontRaw, corRef = idFrontCorners.slice();
+    setTimeout(() => {
+      warpIdCardToImage(rawRef, corRef, warped => {
+        idFrontImg = warped;
+        idChipFront.className = 'id-step-chip done';
+        idChipFront.textContent = '1. Front ✓';
+        document.getElementById('idFrontMeta').textContent = 'Ready ✓';
+        showToast('Front side straightened ✓', 'ok');
+        if (idBackImg || !idActiveSide) renderIdCardSheet();
+      });
+    }, 30);
+  });
+
+  idFrontReEditBtn.addEventListener('click', () => {
+    if (!idFrontRaw) return;
+    idActiveSide = 'front';
+    idFrontActionPair.hidden = false;
+    drawIdCropOverlay();
+  });
+
+  // Back Upload -> Show Back Crop Overlay with ✓ / ✕
   idBackInput.addEventListener('change', () => {
     const f = idBackInput.files && idBackInput.files[0];
     if (!f) return;
     loadImageFromFile(f, img => {
-      idBackImg = img;
+      idBackRaw = img;
+      idBackCorners = autoDetectDocCorners(img);
+      idActiveSide = 'back';
       document.getElementById('idBackEmpty').hidden = true;
       document.getElementById('idBackFilled').hidden = false;
       document.getElementById('idBackName').textContent = f.name;
-      renderIdCardSheet();
+      document.getElementById('idBackMeta').textContent = 'Drag 4 dots & tap ✓ Done';
+      idBackActionPair.hidden = false;
+      idBackReEditBtn.hidden = true;
+      idChipBack.className = 'id-step-chip active';
+      drawIdCropOverlay();
     });
   });
+
+  document.getElementById('idBackCrossBtn').addEventListener('click', () => {
+    idBackRaw = null; idBackImg = null; idBackInput.value = '';
+    document.getElementById('idBackEmpty').hidden = false;
+    document.getElementById('idBackFilled').hidden = true;
+    idBackActionPair.hidden = true;
+    idBackReEditBtn.hidden = true;
+    idCropCanvas.hidden = true; idCardCanvas.hidden = false;
+    idChipBack.className = 'id-step-chip active';
+    idActiveSide = null;
+    if (idFrontImg) renderIdCardSheet();
+  });
+
+  document.getElementById('idBackTickBtn').addEventListener('click', () => {
+    if (!idBackRaw) return;
+    idBackActionPair.hidden = true;
+    idBackReEditBtn.hidden = false;
+    idChipBack.className = 'id-step-chip processing';
+    idChipBack.textContent = '2. Back ⏳';
+    document.getElementById('idBackMeta').textContent = 'Straightening...';
+    idActiveSide = null;
+    const rawRef = idBackRaw, corRef = idBackCorners.slice();
+    setTimeout(() => {
+      warpIdCardToImage(rawRef, corRef, warped => {
+        idBackImg = warped;
+        idChipBack.className = 'id-step-chip done';
+        idChipBack.textContent = '2. Back ✓';
+        document.getElementById('idBackMeta').textContent = 'Ready ✓';
+        showToast('Both sides ready to print ✓', 'ok');
+        renderIdCardSheet();
+      });
+    }, 30);
+  });
+
+  idBackReEditBtn.addEventListener('click', () => {
+    if (!idBackRaw) return;
+    idActiveSide = 'back';
+    idBackActionPair.hidden = false;
+    drawIdCropOverlay();
+  });
+
+  // Connect Doc Scanner "Use as ID Front/Back" seamlessly
   scanToIdFrontBtn.addEventListener('click', () => {
     if (!scanWarpedBase) return;
     const im = new Image();
     im.onload = () => {
-      idFrontImg = im;
+      idFrontRaw = im; idFrontImg = im;
+      idFrontCorners = [{x:0.01,y:0.01},{x:0.99,y:0.01},{x:0.99,y:0.99},{x:0.01,y:0.99}];
       document.getElementById('idFrontEmpty').hidden = true;
       document.getElementById('idFrontFilled').hidden = false;
       document.getElementById('idFrontName').textContent = 'From Doc Scanner';
+      document.getElementById('idFrontMeta').textContent = 'Ready ✓';
+      idFrontReEditBtn.hidden = false;
+      idStepBackBox.hidden = false;
+      idChipFront.className = 'id-step-chip done'; idChipFront.textContent = '1. Front ✓';
       switchMoreTool('idcard');
       renderIdCardSheet();
       showToast('Added as ID Card Front!', 'ok');
@@ -3403,10 +3661,15 @@
     if (!scanWarpedBase) return;
     const im = new Image();
     im.onload = () => {
-      idBackImg = im;
+      idBackRaw = im; idBackImg = im;
+      idBackCorners = [{x:0.01,y:0.01},{x:0.99,y:0.01},{x:0.99,y:0.99},{x:0.01,y:0.99}];
+      idStepBackBox.hidden = false;
       document.getElementById('idBackEmpty').hidden = true;
       document.getElementById('idBackFilled').hidden = false;
       document.getElementById('idBackName').textContent = 'From Doc Scanner';
+      document.getElementById('idBackMeta').textContent = 'Ready ✓';
+      idBackReEditBtn.hidden = false;
+      idChipBack.className = 'id-step-chip done'; idChipBack.textContent = '2. Back ✓';
       switchMoreTool('idcard');
       renderIdCardSheet();
       showToast('Added as ID Card Back!', 'ok');

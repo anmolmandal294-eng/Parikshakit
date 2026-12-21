@@ -1199,12 +1199,23 @@
         </div>
       </div>
 
-      <!-- SUB-TOOL 3: ID CARD PRINT FORMATTER (Aadhaar / Voter ID / PAN) -->
+      <!-- SUB-TOOL 3: ID CARD PRINT FORMATTER (v25: Front ✓/✕ -> Back ✓/✕ -> Final Print Sheet) -->
       <div class="more-subpanel" id="subpanel-idcard" hidden>
         <div class="studio-layout">
           <div class="card inspector">
-            <div class="control-group">
-              <span class="group-title">Upload Card Front &amp; Back</span>
+            <!-- Status Chips -->
+            <div class="id-status-row">
+              <div class="id-step-chip active" id="idChipFront">1. Front</div>
+              <div class="id-step-chip" id="idChipBack">2. Back</div>
+              <div class="id-step-chip" id="idChipSheet">3. Print Sheet</div>
+            </div>
+
+            <!-- Step 1: Front Upload -->
+            <div class="control-group" id="idStepFrontBox">
+              <div class="sec-switch-hdr">
+                <span class="group-title" style="margin:0;">Front Side (Aadhaar / Voter / PAN)</span>
+                <button type="button" class="id-mini-edit" id="idFrontReEditBtn" hidden>Edit</button>
+              </div>
               <label class="dropzone compact" for="idFrontInput" id="idFrontDropzone">
                 <input type="file" id="idFrontInput" accept="image/*" class="sr-only" />
                 <div class="dz-empty" id="idFrontEmpty">
@@ -1213,18 +1224,31 @@
                   </div>
                   <div class="dz-text">
                     <strong>Upload Front Side</strong>
-                    <span>Aadhaar / Voter ID / PAN card front</span>
+                    <span>Auto-corners + perspective straighten</span>
                   </div>
                 </div>
                 <div class="dz-filled" id="idFrontFilled" hidden>
                   <div class="dz-file-info">
                     <span class="dz-file-name" id="idFrontName">front.jpg</span>
-                    <span class="dz-file-meta">Front ready</span>
+                    <span class="dz-file-meta" id="idFrontMeta">Adjust corners below</span>
                   </div>
                   <span class="dz-change">Change</span>
                 </div>
               </label>
 
+              <!-- Front Crop Controls (Tick / Cross) -->
+              <div class="id-action-pair" id="idFrontActionPair" hidden>
+                <button type="button" class="id-btn-cross" id="idFrontCrossBtn" aria-label="Cancel front side">✕ Cancel</button>
+                <button type="button" class="id-btn-tick" id="idFrontTickBtn" aria-label="Confirm and straighten front side">✓ Done</button>
+              </div>
+            </div>
+
+            <!-- Step 2: Back Upload -->
+            <div class="control-group" id="idStepBackBox" hidden>
+              <div class="sec-switch-hdr">
+                <span class="group-title" style="margin:0;">Back Side (Address / QR)</span>
+                <button type="button" class="id-mini-edit" id="idBackReEditBtn" hidden>Edit</button>
+              </div>
               <label class="dropzone compact" for="idBackInput" id="idBackDropzone">
                 <input type="file" id="idBackInput" accept="image/*" class="sr-only" />
                 <div class="dz-empty" id="idBackEmpty">
@@ -1233,19 +1257,26 @@
                   </div>
                   <div class="dz-text">
                     <strong>Upload Back Side</strong>
-                    <span>Address / QR side of the card</span>
+                    <span>Set while Front processes in background</span>
                   </div>
                 </div>
                 <div class="dz-filled" id="idBackFilled" hidden>
                   <div class="dz-file-info">
                     <span class="dz-file-name" id="idBackName">back.jpg</span>
-                    <span class="dz-file-meta">Back ready</span>
+                    <span class="dz-file-meta" id="idBackMeta">Adjust corners below</span>
                   </div>
                   <span class="dz-change">Change</span>
                 </div>
               </label>
+
+              <!-- Back Crop Controls (Tick / Cross) -->
+              <div class="id-action-pair" id="idBackActionPair" hidden>
+                <button type="button" class="id-btn-cross" id="idBackCrossBtn" aria-label="Cancel back side">✕ Cancel</button>
+                <button type="button" class="id-btn-tick" id="idBackTickBtn" aria-label="Confirm and straighten back side">✓ Done</button>
+              </div>
             </div>
 
+            <!-- Step 3: Print Options -->
             <div class="control-group" id="idControlsWrap" hidden>
               <span class="group-title">Print Sheet Options (Exact 85.6 × 54 mm)</span>
               <div class="grid-2col">
@@ -1269,16 +1300,16 @@
                 <button type="button" class="btn btn-secondary" id="idPrintBtn" disabled>Print Sheet</button>
               </div>
               <p class="helper-note" id="idStatus">Official PVC/CR80 card dimensions with dashed cut lines.</p>
-            
-          </div>
+            </div>
           </div>
 
           <div class="card preview-panel">
             <div class="preview-toolbar">
-              <span class="preview-label">ID Card Print Preview</span>
+              <span class="preview-label" id="idPreviewTitle">ID Card Crop &amp; Straighten Stage</span>
               <span class="output-chip" id="idOutputChip">85.6 × 54 mm · Ready</span>
             </div>
-            <div class="canvas-stage">
+            <div class="canvas-stage scan-stage" id="idStage">
+              <canvas id="idCropCanvas" hidden></canvas>
               <canvas id="idCardCanvas" width="1240" height="1754"></canvas>
             </div>
           </div>
